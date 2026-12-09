@@ -1,0 +1,10 @@
+name: Feature request
+description: Describe a local development workflow that Ghost Guard could improve.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow and desired result
+      description: Use synthetic examples and explain the impact on privacy and compatibility.
+    validations:
+      required: true

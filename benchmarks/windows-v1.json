@@ -1,0 +1,54 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.10",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+  "logical_cpus": 20,
+  "repeat": 7,
+  "git": "git version 2.56.0.windows.4",
+  "startup": {
+    "median_ms": 229.09,
+    "p95_ms": 249.8,
+    "min_ms": 227.58,
+    "max_ms": 249.8,
+    "stdev_ms": 7.64
+  },
+  "install": {
+    "median_ms": 285.82,
+    "p95_ms": 342.38,
+    "min_ms": 268.98,
+    "max_ms": 342.38,
+    "stdev_ms": 23.98
+  },
+  "empty_hook": {
+    "median_ms": 437.09,
+    "p95_ms": 598.03,
+    "min_ms": 415.92,
+    "max_ms": 598.03,
+    "stdev_ms": 58.15
+  },
+  "scan_0_bytes": {
+    "median_ms": 358.62,
+    "p95_ms": 369.12,
+    "min_ms": 331.38,
+    "max_ms": 369.12,
+    "stdev_ms": 12.68
+  },
+  "scan_1200_bytes": {
+    "median_ms": 347.49,
+    "p95_ms": 362.63,
+    "min_ms": 333.23,
+    "max_ms": 362.63,
+    "stdev_ms": 8.8
+  },
+  "scan_120000_bytes": {
+    "median_ms": 428.71,
+    "p95_ms": 479.86,
+    "min_ms": 395.06,
+    "max_ms": 479.86,
+    "stdev_ms": 29.29
+  },
+  "python_peak_bytes": {
+    "median": 8916113,
+    "max": 8916158
+  }
+}

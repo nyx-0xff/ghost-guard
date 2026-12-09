@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ghost Guard command result v1",
+  "type": "object",
+  "properties": {
+    "scan_state": {"enum": ["clean", "blocked", "incomplete"]},
+    "categories": {"type": "array", "uniqueItems": true, "items": {"enum": ["docs", "tests", "build", "source", "other"]}},
+    "schema_version": {
+      "const": 1
+    },
+    "tool_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "command": {
+      "enum": [
+        "scan",
+        "commit",
+        "review",
+        "doctor",
+        "install",
+        "uninstall",
+        "status",
+        "init",
+        "config",
+        "cli"
+      ]
+    },
+    "state": {
+      "enum": [
+        "ok",
+        "error",
+        "clean",
+        "incomplete",
+        "blocked"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "elapsed_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "medium",
+              "high"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remediation": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "path",
+          "line",
+          "rule",
+          "severity",
+          "explanation",
+          "remediation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "incomplete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "reason",
+          "incomplete"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "files_changed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lines_scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "entropy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "format": {
+          "enum": [
+            "terminal",
+            "json",
+            "markdown",
+            "sarif"
+          ]
+        },
+        "model": {
+          "enum": [
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-4-hydrogen",
+            "gemini-2.5-flash"
+          ]
+        },
+        "timeout": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool_version",
+    "command",
+    "state",
+    "exit_code",
+    "elapsed_ms",
+    "findings",
+    "skipped",
+    "files_changed",
+    "lines_scanned",
+    "messages"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "ok",
+              "clean"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "blocked"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "incomplete",
+              "error"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 2
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+include ghost_guard.py .pre-commit-hooks.yaml README.pt-BR.md CHANGELOG.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md AGENTS.md PROGRESS.md
+recursive-include docs *.md *.json *.example
+recursive-include benchmarks *.py *.json
+recursive-include tests *.py *.json
+recursive-include tools *.py

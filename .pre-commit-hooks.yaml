@@ -1,0 +1,8 @@
+- id: ghost-guard
+  name: Ghost Guard
+  description: Inspect the local Git index before committing.
+  entry: ghost-guard scan
+  language: python
+  stages: [pre-commit]
+  pass_filenames: false
+  always_run: true

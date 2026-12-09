@@ -1,0 +1,20 @@
+name: Bug report
+description: Report a reproducible problem with synthetic data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For private security reports, follow SECURITY.md. Replace repository names, paths and credentials with synthetic examples."
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps in an isolated test repository
+      description: Include the command, expected behavior, observed behavior and exit code.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Ghost Guard, Python, Git and operating system versions
+    validations:
+      required: true

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ghost Guard repository configuration v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "entropy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "format": {
+      "enum": [
+        "terminal",
+        "json",
+        "markdown",
+        "sarif"
+      ]
+    },
+    "model": {
+      "enum": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-2.5-flash"
+      ]
+    },
+    "timeout": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 120
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false
+}

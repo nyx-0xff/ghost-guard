@@ -1,0 +1,17 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.10",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+  "logical_cpus": 20,
+  "repeat": 7,
+  "git": "git version 2.56.0.windows.4",
+  "files": 24,
+  "bytes": 111200,
+  "scan_many_files": {
+    "median_ms": 2459.77,
+    "p95_ms": 3187.05,
+    "min_ms": 2206.48,
+    "max_ms": 3187.05,
+    "stdev_ms": 326.9
+  }
+}

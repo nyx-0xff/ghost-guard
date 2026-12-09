@@ -1,59 +1,61 @@
 # Ghost Guard
 
-CLI em Python sem dependências externas que roda como hook `pre-commit` no Git para barrar vazamento de credenciais antes do commit. Combina assinaturas de tokens conhecidos com cálculo de entropia de Shannon e integração opcional com a API do Gemini para revisão de segurança do diff e geração de commits semânticos.
+Ghost Guard checks additions staged in a local Git repository for credential signatures and high-entropy literals. Its pre-commit hook returns a nonzero exit code when a rule matches or the scanner cannot finish. The scanner runs offline with Python's standard library and Git.
 
-## O que ele pega
+[Português brasileiro](README.pt-BR.md) · [Configuration and commands](docs/USAGE.md) · [Engineering results](docs/ENGINEERING_REPORT.md)
 
-- Chaves AWS (`AKIA...`), tokens do GitHub (`ghp_`, `github_pat_`), Google API (`AIza...`), Stripe/OpenAI (`sk_...`), Slack, JWT e blocos `PRIVATE KEY`.
-- Atribuições suspeitas (`api_key`, `secret`, `token`, `password`) com alta aleatoriedade.
-- Strings genéricas de alta entropia (entropia de Shannon maior ou igual a 4.3 por padrão), mesmo sem formato conhecido.
+## Quick start
 
-## Requisitos
+From this reviewed checkout, install the local wheel in your environment. Substitute the path to the wheel if your current directory is elsewhere.
 
-- Python 3.10+
-- Git
-- Opcional (apenas para `review` e `commit`): variável `GEMINI_API_KEY` no ambiente ou em um arquivo `.env` local.
-
-## Uso
-
-Instalar o hook no repositório atual:
-
-```bash
-python ghost_guard.py install
+```sh
+python -m pip install --no-index --no-deps dist/ghost_guard-2.0.0-py3-none-any.whl
+ghost-guard --version
 ```
 
-Rodar varredura manual no que está no stage:
+From the root of your own project, stage a change and run the scanner. Run `install` once if you want Git to run it before future commits.
 
-```bash
-git add .
-python ghost_guard.py scan
+```sh
+git add -- README.md
+ghost-guard scan
+ghost-guard install
+ghost-guard status
 ```
 
-Ajustar a sensibilidade da entropia:
+You can also use `python -m ghost_guard scan` after installation, `python ghost_guard.py scan` in this checkout, or `python -m pip install .` to build from a reviewed source tree. The last command obtains the pinned build backend if needed. An offline checkout requires a local wheelhouse for build dependencies or the prebuilt wheel. See the [release guide](docs/RELEASE.md).
 
-```bash
-python ghost_guard.py scan --entropy 4.6
-```
+## What is checked
 
-Auditar riscos de segurança no diff usando IA:
+- AWS, GitHub, Google API, Stripe/OpenAI and Slack signatures, JWT shapes and private-key headers.
+- Quoted credential assignments with Shannon entropy of at least 3.5 bits per character. The generic detector uses a configurable 4.3-bit default.
+- Physical lines added to the index, including an initial commit and a partial stage. Pure deletions and identical renames introduce no new content.
 
-```bash
-python ghost_guard.py review
-```
+Each finding identifies a rule, severity and staged line, with a local remediation. Unrecognized filenames use a numbered location that can be resolved in the developer's repository. A report contains neither a snippet nor a masked credential. [Resolving locations](docs/PATHS.md)
 
-Gerar mensagem no padrão Conventional Commits e commitar:
+## Commands
 
-```bash
-python ghost_guard.py commit
-```
+| Command | Effect |
+| --- | --- |
+| `scan` | Check staged additions. Use `--format json`, `markdown` or `sarif` for integrations. |
+| `install` / `uninstall` | Manage the native pre-commit hook and preserve other launchers. |
+| `status` | Inspect ownership and executability of the active native hook. |
+| `review` | Explain findings locally. `--allow-network` permits an aggregate Gemini advisory for this invocation. |
+| `commit` | Draft a Conventional Commit. `--yes` explicitly requests a real Git commit and runs existing hooks. |
+| `doctor` | Check configuration, Git access, native hook state and staged scan. |
+| `init` / `config` | Create the repository configuration or display its validated settings. |
 
-Remover o hook:
+Exit `0` means the command completed and policy allows it. Exit `1` means protection blocked the changes. Exit `2` means an operational failure or an incomplete scan. For both `1` and `2`, correct the reported condition before committing. [Command and configuration reference](docs/USAGE.md)
 
-```bash
-python ghost_guard.py uninstall
-```
+## Scope and privacy
 
-## Falsos positivos
+Exclusions, binary input, unsupported encodings and resource limits appear in reports. Entropy is a heuristic. Credential reuse outside the index, history and untracked files require a separate investigation. Gitleaks includes a history-oriented `git` mode and directory scanning. Ghost Guard focuses on the staged local commit, reversible hooks and optional aggregate advice. [Gitleaks](https://github.com/gitleaks/gitleaks)
 
-- Adicione `ghost-guard:ignore` na mesma linha para pular um alerta pontual.
-- Crie um `.ghostignore` na raiz do repositório com um caminho de arquivo por linha para ignorar arquivos inteiros.
+A config file cannot authorize a network request. The optional provider sees counts and predefined categories only. Authentication uses `GEMINI_API_KEY` from the calling environment. Generated advice cannot change the scanner's decision. The threat model describes the trust placed in Git, the OS and existing hooks. [Threat model](docs/THREAT_MODEL.md)
+
+## Development and support
+
+Python 3.10 or later and Git are required. The validation report records the exact interpreter, OS and benchmark runs. The implementation separates Git plumbing, detection, hook ownership, reporting and the optional provider. [Engineering report and benchmarks](docs/ENGINEERING_REPORT.md) · [Architecture and maintenance](AGENTS.md)
+
+Release work prioritizes running the hosted OS matrix, reviewing external provider compatibility and repeating the benchmark on additional hosts. Contributors can reproduce tests and package checks locally. [Contribution guide](CONTRIBUTING.md) · [Migration notes](CHANGELOG.md) · [Security reporting](SECURITY.md)
+
+Ghost Guard is maintained under the original authorship of **nyx-0xff**. [MIT license](LICENSE)
