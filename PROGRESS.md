@@ -9,4 +9,6 @@
 - Matriz Windows concluída: 149 aprovados em cada versão de Python 3.10 a 3.15. Resultados, benchmarks, comandos e avaliação de 87/100 registrados em `docs/ENGINEERING_REPORT.md`.
 - Pendências externas: CI hospedada, Linux/macOS, Gemini com conta real e, após autorização do mantenedor, aprovação e publicação da release.
 - Rodada de melhoria: leitura em lote de blobs novos reduziu a mediana do scan sintético de 24 arquivos em 63,7%. Contrato de saída tipado e medição de cobertura de ramos habilitada. Nova suíte em execução.
-- Validar em uma branch separada no GitHub Actions com a identidade Git de nyx-0xff, conforme autorizado. A nota de 87/100 é a última consolidada.
+- Validação local desta revisão: 152 testes passaram na primeira execução com ramos e um falhou durante a execução do Git. A repetição isolada dele passou. Cobertura combinada de instruções e ramos: 97,78%. Ruff, mypy e Bandit aprovados.
+- Branch `overdrive/validation` enviada com autoria e identidade de commit de nyx-0xff. No run 48374036640, seis jobs Windows passaram. Ubuntu falhou no caminho de leitura do Git. Validação local de wheel, sdist, pipx e pre-commit da revisão `8b670c8` passou.
+- Revisão `b35a861` acrescenta teste de contrato dos argumentos do Git e usa a sintaxe anexada de `-O`. Run 48374796152: 14 jobs concluídos com sucesso (Linux, Windows, qualidade e distribuição), seis jobs macOS em fila. Job de qualidade: 154 testes e 97,95% de cobertura combinada. Wheel, sdist, instalação offline limpa, pipx e pre-commit desta revisão aprovados.

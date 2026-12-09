@@ -53,7 +53,7 @@ python benchmarks/measure.py /path/to/v1/ghost_guard.py --repeat 7
 python benchmarks/measure.py ghost_guard.py --repeat 7 --formats
 ```
 
-Uma segunda medição isolou 24 arquivos novos com 111.200 bytes ao todo. A leitura em lote reduziu a mediana de 2.459,77 ms para 892,55 ms (**63,7%**) e o p95 de 3.187,05 ms para 1.159,35 ms, com sete repetições no mesmo host. O cache em lote tem limite de 4 MiB e é aplicado a arquivos novos elegíveis. Blobs acima desse orçamento seguem o caminho de leitura individual. [Antes](../benchmarks/windows-many-before.json) · [Depois](../benchmarks/windows-many-after.json)
+Uma segunda medição isolou 24 arquivos novos com 111.200 bytes ao todo. A leitura em lote reduziu a mediana de 2.459,77 ms para 892,55 ms (**63,7%**) e o p95 de 3.187,05 ms para 1.159,35 ms, com sete repetições no mesmo host. A v1 mediu mediana de 594,47 ms e p95 de 892,93 ms para a mesma entrada. O cache em lote tem limite de 4 MiB e é aplicado a arquivos novos elegíveis. Blobs acima desse orçamento seguem o caminho de leitura individual. [v1](../benchmarks/windows-many-v1.json) · [Antes do lote](../benchmarks/windows-many-before.json) · [Com leitura em lote](../benchmarks/windows-many-after.json)
 
 ## Verificações locais
 
@@ -72,7 +72,7 @@ Uma segunda medição isolou 24 arquivos novos com 111.200 bytes ao todo. A leit
 | 3.14.10, com cobertura | 149 | 56,62 |
 | 3.15.2 | 149 | 43,64 |
 
-Os testes rodaram com Git for Windows e seu shell de hooks. O host não dispõe de WSL. Linux, macOS e a execução hospedada do GitHub Actions aguardam validação na revisão autorizada para CI.
+Esses números são da rodada anterior com Git for Windows e seu shell de hooks. A rodada de continuação tipou os relatórios, adicionou leitura em lote e habilitou cobertura de ramos. A execução Linux do job de qualidade na revisão `b35a861` passou com **154 testes** e **97,95% de cobertura combinada de instruções e ramos**. O job de distribuição Linux da mesma execução passou. [Execução hospedada](https://github.com/nyx-0xff/ghost-guard/actions/runs/48374796152)
 
 ## Distribuição verificada
 
@@ -111,6 +111,19 @@ A nota é uma avaliação interna desta entrega local. Cada categoria pesa dez p
 | Documentação | 9 | READMEs bilíngues, referência, schemas, threat model, licença e governança. Políticas externas de acesso e retenção do Gemini dependem da conta utilizada. |
 | Distribuição e automação | 9 | Wheel, sdist, verificador, CI com referências fixadas e OIDC preparado. Execução hospedada e provenance de publicação pendentes. |
 | **Total** | **87/100** | **Validação local. A aprovação para publicar depende da matriz hospedada.** |
+
+### Evidências adicionadas na continuação
+
+| Categoria | Evidência nova |
+| --- | --- |
+| Arquitetura | O contrato JSON da CLI usa `TypedDict` com estruturas distintas para achados e exclusões. O schema público permaneceu compatível. |
+| Correção e segurança | O teste com os argumentos reais do Git em um repo sintético reproduz a barreira de compatibilidade. A forma anexada de `-O` corrigiu a falha observada nos runners Linux. |
+| Testes | O job Linux aprovou 154 testes e 97,95% de cobertura combinada. O gate de 95% agora inclui ramos. |
+| Desempenho | O fluxo de leitura em lote usa identificadores já validados, orçamento de 4 MiB e verificação do tamanho e do protocolo. Melhorou em 63,7% a mediana no caso de 24 arquivos em relação à v2 sem lote. |
+| Compatibilidade | A revisão `b35a861` passou nas seis versões de Python em Linux e nas seis em Windows. Os jobs macOS aguardam runners. |
+| Distribuição | O job hospedado construiu e validou wheel e sdist. O build local offline também passou. Os módulos do wheel correspondem ao código entregue e a SBOM passou no schema CycloneDX 1.6. |
+
+O run anterior foi cancelado depois de revelar a incompatibilidade de argumentos no Linux. A revisão corrigida tem 14 jobs aprovados, incluindo os jobs de qualidade e distribuição. [Run de validação](https://github.com/nyx-0xff/ghost-guard/actions/runs/48374796152)
 
 ## Limites residuais
 
