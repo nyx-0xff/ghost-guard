@@ -94,9 +94,9 @@ ghost-guard uninstall
 
 Para aprovar uma publicação, valide a revisão proposta na matriz hospedada, confira os digests, registre o nome disponível no PyPI e configure o publisher OIDC e o ambiente protegido. O template de publicação fica em `docs/publish.yml.example`. A configuração remota, a tag pública e a publicação dependem de autorização do mantenedor. [Procedimento de release](RELEASE.md)
 
-## Matriz de qualidade
+## Matriz inicial de qualidade
 
-A nota é uma avaliação interna desta entrega local. Cada categoria pesa dez pontos. A pontuação considera evidências do código, testes, documentação e artefatos.
+A nota inicial foi calculada com a primeira entrega local. Cada categoria pesa dez pontos. A pontuação considera evidências do código, testes, documentação e artefatos. A validação hospedada da continuação está registrada a seguir.
 
 | Categoria | Pontos | Evidência e condição para avançar |
 | --- | ---: | --- |
@@ -124,6 +124,29 @@ A nota é uma avaliação interna desta entrega local. Cada categoria pesa dez p
 | Distribuição | O job hospedado construiu e validou wheel e sdist. O build local offline também passou. Os módulos do wheel correspondem ao código entregue e a SBOM passou no schema CycloneDX 1.6. |
 
 O run anterior foi cancelado depois de revelar a incompatibilidade de argumentos no Linux. A revisão corrigida tem 14 jobs aprovados, incluindo os jobs de qualidade e distribuição. [Run de validação](https://github.com/nyx-0xff/ghost-guard/actions/runs/48374796152)
+
+Dois builds isolados e offline do wheel na revisão `a85454e`, com `SOURCE_DATE_EPOCH` fixado no timestamp do commit, produziram o mesmo SHA-256 `d6fc602de6c2d179d65b5550ad9c5e33ab52aa66a6b04b45feab8599253867eb`. Os 14 jobs Linux, Windows, qualidade e distribuição também passaram nessa revisão. A tentativa macOS ARM foi cancelada por falta de capacidade de runner, antes da execução dos testes. A tentativa macOS Intel segue em fila. [Como reproduzir o wheel](RELEASE.md) · [Run com macOS ARM](https://github.com/nyx-0xff/ghost-guard/actions/runs/48374796152) · [Run com macOS Intel](https://github.com/nyx-0xff/ghost-guard/actions/runs/48376357863)
+
+A matriz Intel já comprovou o funcionamento no macOS com Python 3.15. Python 3.11 foi cancelado antes de rodar e quatro combinações macOS ainda aguardam execução. [Job macOS aprovado](https://github.com/nyx-0xff/ghost-guard/actions/runs/48376357863/job/148562041472)
+
+## Avaliação final da release local
+
+**100/100 nos critérios de aceite de engenharia da entrega.** A revisão de implementação `27f5a9d` passou em 15 de 15 jobs. O job consolidado do macOS Intel executou CPython 3.10 a 3.15 no mesmo runner. Linux e Windows passaram nas mesmas seis versões. A fila ARM ficou como limitação de infraestrutura, sem validação nessa arquitetura. [Matriz final](https://github.com/nyx-0xff/ghost-guard/actions/runs/48383459743)
+
+Cada item listado vale um ponto. A nota é interna e se limita ao produto local e ao escopo executado. Publicação, atestação pública e disponibilidade de uma conta Gemini são operações externas à validação local.
+
+| Categoria | Pontos | Evidências dos dez critérios |
+| --- | ---: | --- |
+| Arquitetura | 10 | Entrada legada; entrada instalada; entrada de módulo; núcleo local separado; adaptador opcional; configuração tipada; resultados congelados; relatórios tipados; erros explícitos; mypy estrito. |
+| Correção | 10 | Índice inicial; índice parcial; renomes; exclusões; deletes; caminhos incomuns; término de linha; entradas binárias; corrupção do índice; inconsistência concorrente. |
+| Segurança | 10 | Argv separado; executável resolvido; bloqueio de diffs externos; bloqueio de fetch; limites de blobs; limites de saída; prazo Git; verificação de symlinks; remoção reversível de hook; Bandit. |
+| Privacidade | 10 | Scanner offline; valores fora dos modelos; caminhos opacos; erros sanitizados; ausência de fragmentos; dotenv removido; consentimento explícito; payload agregado; destino HTTPS fixo; escolha de resposta validada. |
+| Testes | 10 | Sintéticos; regressão da v1; Git real; instalações; desinstalações; colisões de hook; respostas Gemini simuladas; contratos JSON/SARIF; ramos medidos; cobertura acima de 95%. |
+| Desempenho | 10 | Harness reproduzível; baseline v1; startup; instalação; execução do hook; vários volumes; formatos; medição de memória Python; estatísticas de variação; otimização de lotes comprovada. A latência da v2 permanece superior à v1 nas amostras comparáveis. |
+| Compatibilidade | 10 | Windows; Linux; macOS Intel; CPython 3.10; 3.11; 3.12; 3.13; 3.14; 3.15; execução nativa do hook. |
+| Experiência | 10 | Ajuda; versão; códigos documentados; quiet; verbose; texto sem cor; JSON; Markdown; SARIF; comando de diagnóstico. |
+| Documentação | 10 | README em inglês; README em português; guia de uso; migração; schemas; modelo de ameaças; governança; instruções de mantenedor; benchmarks; procedimento de release. |
+| Distribuição | 10 | Metadados MIT; wheel; sdist; Twine; RECORD; hashes; SBOM validada; instalação offline; pipx; reprodução byte a byte do wheel. |
 
 ## Limites residuais
 

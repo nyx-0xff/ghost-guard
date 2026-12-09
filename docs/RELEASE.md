@@ -16,6 +16,17 @@ python tools/verify_dist.py --tag v2.0.0
 
 The verifier reads the wheel RECORD, recomputes every SHA-256 digest and size, validates project metadata and the license, checks the sdist inventory and installs the wheel offline in an empty environment. It exercises both entry points and runs clean and blocked scans in a disposable repository. It writes `dist/SHA256SUMS`. Each digest identifies the specific build just checked. To compare against the trusted release record, use `sha256sum -c SHA256SUMS` from the distribution directory or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell.
 
+To check wheel reproducibility for a reviewed revision, build twice from that revision with the same pinned backend and commit timestamp. On PowerShell:
+
+```powershell
+$env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
+python -m build --wheel --outdir dist/check-a
+python -m build --wheel --outdir dist/check-b
+Get-FileHash -Algorithm SHA256 dist/check-a/*.whl, dist/check-b/*.whl
+```
+
+The wheel digests should match. This procedure verifies reproducibility on the host used for both builds. The main release verifier checks the sdist inventory and integrity separately.
+
 ## Trusted Publishing
 
 On 2026-12-09 the [public PyPI project endpoint](https://pypi.org/pypi/ghost-guard/json) returned HTTP 404. This establishes the absence of a visible project at that time. PyPI can still reserve or prohibit a name. Recheck availability at release time. Package installation for development uses a reviewed checkout or a verified local wheel.
