@@ -15,8 +15,6 @@ import zipfile
 from importlib.metadata import distribution, version
 from pathlib import Path
 
-from PyInstaller.archive.readers import CArchiveReader
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -68,6 +66,8 @@ def windows_icon() -> bytes:
 
 
 def build(work: Path, output: Path) -> None:
+    from PyInstaller.archive.readers import CArchiveReader
+
     tag = project_version()
     host = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}[platform.system()]
     arch = {"amd64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}[
