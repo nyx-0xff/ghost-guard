@@ -1,50 +1,37 @@
-# ghost-guard
+# Ghost Guard
 
-CLI em Python sem dependencias externas que roda como hook `pre-commit` no Git para barrar vazamento de credenciais antes do commit. Combina assinaturas de tokens conhecidos com calculo de entropia de Shannon e integracao opcional com a API do Gemini para revisao de seguranca do diff e geracao de commits semanticos.
+CLI em Python sem dependências externas que roda como hook `pre-commit` no Git para barrar vazamento de credenciais antes do commit. Combina assinaturas de tokens conhecidos com cálculo de entropia de Shannon para detectar segredos localmente.
 
-## o que ele pega
+## O que ele pega
 
 - Chaves AWS (`AKIA...`), tokens do GitHub (`ghp_`, `github_pat_`), Google API (`AIza...`), Stripe/OpenAI (`sk_...`), Slack, JWT e blocos `PRIVATE KEY`.
-- Atribuicoes suspeitas (`api_key`, `secret`, `token`, `password`) com alta aleatoriedade.
-- Strings genericas de alta entropia (entropia de Shannon >= 4.3 por padrao), mesmo sem formato conhecido.
+- Atribuições suspeitas (`api_key`, `secret`, `token`, `password`) com alta aleatoriedade.
+- Strings genéricas de alta entropia (entropia de Shannon maior ou igual a 4.3 por padrão), mesmo sem formato conhecido.
 
-## requisitos
+## Requisitos
 
 - Python 3.10+
 - Git
-- Opcional (apenas para `review` e `commit`): variavel `GEMINI_API_KEY` no ambiente ou em um `.env` local.
 
-## uso
+## Uso
 
-Instalar o hook no repositorio atual:
+Instalar o hook no repositório atual:
 
 ```bash
 python ghost_guard.py install
 ```
 
-Rodar varredura manual no que esta no stage:
+Rodar varredura manual no que está no stage:
 
 ```bash
 git add .
 python ghost_guard.py scan
 ```
 
-Ajustar sensibilidade da entropia:
+Ajustar a sensibilidade da entropia:
 
 ```bash
 python ghost_guard.py scan --entropy 4.6
-```
-
-Auditar riscos de seguranca no diff usando IA:
-
-```bash
-python ghost_guard.py review
-```
-
-Gerar mensagem no padrao Conventional Commits e commitar:
-
-```bash
-python ghost_guard.py commit
 ```
 
 Remover o hook:
@@ -53,7 +40,7 @@ Remover o hook:
 python ghost_guard.py uninstall
 ```
 
-## falsos positivos
+## Falsos positivos
 
 - Adicione `ghost-guard:ignore` na mesma linha para pular um alerta pontual.
-- Crie um `.ghostignore` na raiz do repo com um caminho de arquivo por linha para ignorar arquivos inteiros.
+- Crie um `.ghostignore` na raiz do repositório com um caminho de arquivo por linha para ignorar arquivos inteiros.
