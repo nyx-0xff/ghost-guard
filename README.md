@@ -1,6 +1,6 @@
 # Ghost Guard
 
-CLI em Python sem dependências externas que roda como hook `pre-commit` no Git para barrar vazamento de credenciais antes do commit. Combina assinaturas de tokens conhecidos com cálculo de entropia de Shannon para detectar segredos localmente.
+CLI em Python sem dependências externas que roda como hook `pre-commit` no Git para barrar vazamento de credenciais antes do commit. Combina assinaturas de tokens conhecidos com cálculo de entropia de Shannon e integração opcional com a API do Gemini para revisão de segurança do diff e geração de commits semânticos.
 
 ## O que ele pega
 
@@ -12,6 +12,7 @@ CLI em Python sem dependências externas que roda como hook `pre-commit` no Git 
 
 - Python 3.10+
 - Git
+- Opcional (apenas para `review` e `commit`): variável `GEMINI_API_KEY` no ambiente ou em um arquivo `.env` local.
 
 ## Uso
 
@@ -32,6 +33,18 @@ Ajustar a sensibilidade da entropia:
 
 ```bash
 python ghost_guard.py scan --entropy 4.6
+```
+
+Auditar riscos de segurança no diff usando IA:
+
+```bash
+python ghost_guard.py review
+```
+
+Gerar mensagem no padrão Conventional Commits e commitar:
+
+```bash
+python ghost_guard.py commit
 ```
 
 Remover o hook:
