@@ -189,7 +189,7 @@ def test_module_entry_point(repo, monkeypatch):
         [sys.executable, "-m", "ghost_guard", "--version"], cwd=repo, capture_output=True
     )
     assert result.returncode == 0
-    assert result.stdout.strip() == b"Ghost Guard 2.0.0"
+    assert result.stdout.strip() == f"Ghost Guard {cli.__version__}".encode("ascii")
 
 
 def test_terminal_reports_config_and_incomplete_path(repo, capsys):

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- The distribution is named `nyx-ghost-guard` on PyPI. The application remains Ghost Guard. Use `ghost-guard` or `python -m ghost_guard`.
+- If you installed the GitHub 2.0.0 wheel, uninstall the old `ghost-guard` distribution before installing `nyx-ghost-guard` into the same environment. Both distributions supply the same import package and command.
+
 ## 2.0.0 — local release candidate
 
 ### Migration from v1.0.0

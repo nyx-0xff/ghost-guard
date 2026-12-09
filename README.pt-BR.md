@@ -9,7 +9,7 @@ A Ghost Guard inspeciona linhas adicionadas ao índice do Git em repositórios l
 A partir deste checkout, instale o wheel local no ambiente Python escolhido.
 
 ```sh
-python -m pip install --no-index --no-deps dist/ghost_guard-2.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps dist/nyx_ghost_guard-2.0.1-py3-none-any.whl
 ghost-guard --version
 ```
 

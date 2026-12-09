@@ -92,7 +92,7 @@ ghost-guard status
 ghost-guard uninstall
 ```
 
-Para aprovar uma publicação, valide a revisão proposta na matriz hospedada, confira os digests, registre o nome disponível no PyPI e configure o publisher OIDC e o ambiente protegido. O template de publicação fica em `docs/publish.yml.example`. A configuração remota, a tag pública e a publicação dependem de autorização do mantenedor. [Procedimento de release](RELEASE.md)
+Para aprovar uma publicação, valide a revisão proposta na matriz hospedada, confira os digests e configure o publisher OIDC e o ambiente protegido. A configuração remota, a tag pública e a publicação dependem de autorização do mantenedor. [Procedimento de release](RELEASE.md)
 
 ## Matriz inicial de qualidade
 

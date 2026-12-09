@@ -1,6 +1,6 @@
 # Distribution and maintenance
 
-The distribution is `ghost-guard`, the import package is `ghost_guard`, and the command is `ghost-guard`. The release version comes from the literal `__version__` in `src/ghost_guard/__init__.py`. A tag must match `v<VERSION>`. A major version indicates an incompatible CLI, policy or output change. Maintain the versioned report and configuration contracts independently.
+The distribution is `nyx-ghost-guard`, the import package is `ghost_guard`, and the command is `ghost-guard`. The release version comes from the literal `__version__` in `src/ghost_guard/__init__.py`. A tag must match `v<VERSION>`. A major version indicates an incompatible CLI, policy or output change. Maintain the versioned report and configuration contracts independently.
 
 ## Local release verification
 
@@ -10,8 +10,8 @@ The distribution is `ghost-guard`, the import package is `ghost_guard`, and the 
 
 ```sh
 python -m build
-python -m twine check --strict dist/ghost_guard-2.0.0.tar.gz dist/ghost_guard-2.0.0-py3-none-any.whl
-python tools/verify_dist.py --tag v2.0.0
+python -m twine check --strict dist/nyx_ghost_guard-2.0.1.tar.gz dist/nyx_ghost_guard-2.0.1-py3-none-any.whl
+python tools/verify_dist.py --tag v2.0.1
 ```
 
 The verifier reads the wheel RECORD, recomputes every SHA-256 digest and size, validates project metadata and the license, checks the sdist inventory and installs the wheel offline in an empty environment. It exercises both entry points and runs clean and blocked scans in a disposable repository. It writes `dist/SHA256SUMS`. Each digest identifies the specific build just checked. To compare against the trusted release record, use `sha256sum -c SHA256SUMS` from the distribution directory or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell.
@@ -29,11 +29,11 @@ The wheel digests should match. This procedure verifies reproducibility on the h
 
 ## Trusted Publishing
 
-On 2026-12-09 the [public PyPI project endpoint](https://pypi.org/pypi/ghost-guard/json) returned HTTP 404. This establishes the absence of a visible project at that time. PyPI can still reserve or prohibit a name. Recheck availability at release time. Package installation for development uses a reviewed checkout or a verified local wheel.
+PyPI declined the name `ghost-guard` under its name-similarity policy. A maintainer registered a pending publisher for `nyx-ghost-guard`. The GitHub v2.0.0 release retains its original package metadata. Install 2.0.1 or newer for the PyPI distribution.
 
-The [prepared workflow](publish.yml.example) is outside the Actions workflow directory. When the owner authorizes publication, configure a pending PyPI trusted publisher with owner `nyx-0xff`, repository `ghost-guard`, workflow filename `publish.yml` and environment `pypi`. Configure the matching GitHub environment with required reviewers and protection for release tags. Restrict tag creation and updates to maintainers. Review and activate the template at `.github/workflows/publish.yml` before tagging. After validating the release commit and matrix, dispatch the workflow against the approved immutable release tag and approve the deployment for that run.
+Configure the PyPI trusted publisher with project `nyx-ghost-guard`, owner `nyx-0xff`, repository `ghost-guard`, workflow filename `publish.yml`, and environment `pypi`. Restrict that GitHub environment to `main` and require a reviewer. Restrict tag creation and updates to maintainers. After the tag passes CI and its verified wheel and source archive are available in its GitHub Release, dispatch the workflow from `main` with the tag, full commit SHA, and successful CI run ID. Approve the deployment for that run. [Publishing workflow](../.github/workflows/publish.yml)
 
-The build job receives read-only repository access. Only the deployment job can request an OIDC token. It downloads the two distribution files from the same run and uses PyPA's publishing action with attestations. A private key, personal API token and checked-out project code are unnecessary in that job. After publication, compare the PyPI hashes and provenance with the reviewed build. Record the artifact digests in the release notes. [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) · [Attestations](https://docs.pypi.org/attestations/producing-attestations/)
+The verification job receives read-only repository and Actions access. It checks the tag and CI run, downloads the two GitHub Release assets, verifies their hashes and installs the wheel in an isolated environment. Only the deployment job can request an OIDC token. It consumes the verified files from the same run and uses PyPA's publishing action with attestations. After publication, compare the PyPI hashes and provenance with the reviewed build. Record the artifact digests in the release notes. [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) · [Attestations](https://docs.pypi.org/attestations/producing-attestations/)
 
 ## Software inventory
 

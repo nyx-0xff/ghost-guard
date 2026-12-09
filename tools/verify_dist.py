@@ -17,6 +17,7 @@ from email.parser import BytesParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+DISTRIBUTION = "nyx-ghost-guard"
 
 
 def require(condition: bool, detail: str) -> None:
@@ -49,7 +50,7 @@ def wheel_version(wheel: Path) -> str:
             "MIT license mismatch",
         )
         meta = BytesParser().parsebytes(archive.read(prefix + "/METADATA"))
-        require(meta["Name"] == "ghost-guard", "Distribution name mismatch")
+        require(meta["Name"] == DISTRIBUTION, "Distribution name mismatch")
         require(meta["Author"] == "nyx-0xff", "Author mismatch")
         require(meta["License-Expression"] == "MIT", "License metadata mismatch")
         require(meta["Requires-Python"] == ">=3.10", "Runtime Python mismatch")
@@ -109,7 +110,7 @@ def main() -> None:
     version = wheel_version(wheel)
     if args.tag is not None:
         require(args.tag == "v" + version, "Tag and distribution version differ")
-    prefix = "ghost_guard-" + version
+    prefix = DISTRIBUTION.replace("-", "_") + "-" + version
     require(wheel.name == prefix + "-py3-none-any.whl", "Unexpected wheel filename")
     require(source.name == prefix + ".tar.gz", "Unexpected sdist filename")
     with tarfile.open(source) as archive:
@@ -126,7 +127,7 @@ def main() -> None:
     hashes = {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in (source, wheel)}
     lines = [hashes[name] + "  " + name for name in sorted(hashes)]
     (dist / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
-    reference = "pkg:pypi/ghost-guard@" + version
+    reference = f"pkg:pypi/{DISTRIBUTION}@{version}"
     bom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
@@ -134,7 +135,7 @@ def main() -> None:
         "metadata": {
             "component": {
                 "type": "application",
-                "name": "ghost-guard",
+                "name": DISTRIBUTION,
                 "version": version,
                 "bom-ref": reference,
                 "purl": reference,

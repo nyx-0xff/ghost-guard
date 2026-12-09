@@ -3,7 +3,7 @@ requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ghost-guard"
+name = "nyx-ghost-guard"
 dynamic = ["version"]
 description = "Offline credential leak prevention for staged Git changes"
 authors = [{ name = "nyx-0xff" }]

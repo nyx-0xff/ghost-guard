@@ -9,7 +9,7 @@ Ghost Guard checks additions staged in a local Git repository for credential sig
 From this reviewed checkout, install the local wheel in your environment. Substitute the path to the wheel if your current directory is elsewhere.
 
 ```sh
-python -m pip install --no-index --no-deps dist/ghost_guard-2.0.0-py3-none-any.whl
+python -m pip install --no-index --no-deps dist/nyx_ghost_guard-2.0.1-py3-none-any.whl
 ghost-guard --version
 ```
 

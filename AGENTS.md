@@ -24,7 +24,7 @@ python -m mypy
 python -m bandit -r src
 python tools/check_docs.py
 python -m build
-python tools/verify_dist.py --tag v2.0.0
+python tools/verify_dist.py --tag v2.0.1
 ```
 
 For focused work use `python -m pytest tests/test_git.py` or the relevant module. Integration tests use isolated repositories and synthetic fixtures. Do not run the test suite against personal repositories or real keys. No user data or API access is necessary for tests or benchmark execution. Run `python benchmarks/measure.py ghost_guard.py --formats` when assessing a performance change.
