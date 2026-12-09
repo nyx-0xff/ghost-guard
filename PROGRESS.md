@@ -19,4 +19,5 @@
 - O GitHub cancelou os seis jobs macOS ARM do run 48374796152 sem atribuir runners. A anotação indica falta de capacidade. Os seis jobs Intel do run 48376357863 continuam em fila.
 - Atualização do run Intel: macOS com Python 3.15 passou, Python 3.11 foi cancelado antes dos testes e quatro combinações seguem na fila. A compatibilidade foi observada nos três sistemas. A matriz completa segue pendente.
 - O usuário confirmou que a cópia deve aguardar a matriz inteira. A revisão `27f5a9d` concentra as seis versões em um único runner macOS Intel. Run atual: 48383459743.
-- Matriz final aprovada na revisão `27f5a9d`: 15 de 15 jobs, CPython 3.10 a 3.15 nos três sistemas. Avaliação de aceite registrada no relatório. Próximo passo: sincronizar o checkout indicado e conferir os artefatos copiados.
+- Matriz final aprovada na revisão `27f5a9d`: 15 de 15 jobs, CPython 3.10 a 3.15 nos três sistemas. Avaliação de aceite registrada no relatório.
+- Checkout de destino sincronizado por fast-forward. Wheel e sdist copiados e conferidos por SHA-256. A regra `*.spec` e o executável anterior foram preservados. Main remota, tag e publicação ficam para o mantenedor.
