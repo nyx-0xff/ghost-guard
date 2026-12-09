@@ -60,8 +60,7 @@ _DIFF_FLAGS = [
     "--no-color",
     "--no-relative",
     "--ignore-submodules=none",
-    "-O",
-    os.devnull,
+    f"-O{os.devnull}",
 ]
 
 

@@ -8,6 +8,29 @@ from ghost_guard import core, git
 from ghost_guard.exceptions import OperationalError
 
 
+def test_git_raw_scan_arguments_are_supported(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, capture_output=True)
+    process = subprocess.run(
+        [
+            git._executable(),
+            *git._READ_FLAGS,
+            "diff",
+            "--cached",
+            "--raw",
+            "-z",
+            "--no-abbrev",
+            "--find-renames=100%",
+            *git._DIFF_FLAGS,
+            "--",
+        ],
+        cwd=tmp_path,
+        env=git._read_environment(),
+        capture_output=True,
+    )
+    # The repository and the argument vector are synthetic and carry no credentials.
+    assert process.returncode == 0, process.stderr.decode("utf-8", errors="replace")
+
+
 def test_scan_multiple_added_blobs(tmp_path):
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     (tmp_path / "file.txt").write_bytes(b"ordinary content\nghp_" + b"Q" * 36)
