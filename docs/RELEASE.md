@@ -10,8 +10,8 @@ The distribution is `nyx-ghost-guard`, the import package is `ghost_guard`, and 
 
 ```sh
 python -m build
-python -m twine check --strict dist/nyx_ghost_guard-2.0.1.tar.gz dist/nyx_ghost_guard-2.0.1-py3-none-any.whl
-python tools/verify_dist.py --tag v2.0.1
+python -m twine check --strict dist/nyx_ghost_guard-2.1.0.tar.gz dist/nyx_ghost_guard-2.1.0-py3-none-any.whl
+python tools/verify_dist.py --tag v2.1.0
 ```
 
 The verifier reads the wheel RECORD, recomputes every SHA-256 digest and size, validates project metadata and the license, checks the sdist inventory and installs the wheel offline in an empty environment. It exercises both entry points and runs clean and blocked scans in a disposable repository. It writes `dist/SHA256SUMS`. Each digest identifies the specific build just checked. To compare against the trusted release record, use `sha256sum -c SHA256SUMS` from the distribution directory or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell.
@@ -28,6 +28,8 @@ Get-FileHash -Algorithm SHA256 dist/check-a/*.whl, dist/check-b/*.whl
 The wheel digests should match. This procedure verifies reproducibility on the host used for both builds. The main release verifier checks the sdist inventory and integrity separately.
 
 ## Trusted Publishing
+
+For native deliverables, run the [native workflow](../.github/workflows/native.yml) from the reviewed main revision after authorization. Publish only archives whose runtime verification passed. Compare local hashes and verify the native provenance using `gh attestation verify <archive> --repo nyx-0xff/ghost-guard` once a hosted attestation exists. Generate registry candidates with `tools/render_channels.py` from the exact archive and sdist intended for release. Submit each registry or Marketplace entry separately.
 
 PyPI declined the name `ghost-guard` under its name-similarity policy. A maintainer registered a pending publisher for `nyx-ghost-guard`. The GitHub v2.0.0 release retains its original package metadata. Install 2.0.1 or newer for the PyPI distribution.
 

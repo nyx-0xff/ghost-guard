@@ -76,6 +76,7 @@ jobs:
       - run: python -m coverage run -m pytest
       - run: python -m coverage combine
       - run: python -m coverage report
+      - run: python tools/mutation_check.py
 
   distribution:
     runs-on: ubuntu-latest

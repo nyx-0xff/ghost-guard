@@ -63,6 +63,9 @@ def _check_directory_entry(path: Path) -> bool:
 
 def _launcher() -> bytes:
     interpreter = Path(sys.executable).as_posix()
+    if getattr(sys, "frozen", False):
+        native = "PYINSTALLER_RESET_ENVIRONMENT=1 exec " + shlex.join([interpreter, "scan"])
+        return os.fsencode("#!/bin/sh\n# Ghost Guard managed hook v2\n" + native + "\n")
     package_dir = Path(__file__).resolve().parent
     shim = package_dir.parent.parent / "ghost_guard.py"
     command = [interpreter, "-I"]

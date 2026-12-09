@@ -25,10 +25,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest==9.2.0", "jsonschema==4.26.0"]
+test = ["pytest==9.2.0", "jsonschema==4.26.0", "hypothesis==6.168.0"]
+native = ["pyinstaller==6.22.3"]
 dev = [
     "pytest==9.2.0",
     "jsonschema==4.26.0",
+    "hypothesis==6.168.0",
     "ruff==0.17.6",
     "mypy==2.4.1",
     "coverage[toml]==7.18.0; python_version >= '3.11'",

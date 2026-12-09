@@ -57,7 +57,7 @@ def wheel_version(wheel: Path) -> str:
         for item in meta.get_all("Requires-Dist", []):
             marker = item.partition(";")[2].strip()
             require(
-                bool(re.search(r'(?:^| and )extra == "(?:test|dev)"$', marker))
+                bool(re.search(r'(?:^| and )extra == "(?:test|dev|native)"$', marker))
                 and " or " not in marker,
                 "Unexpected runtime dependency or unrecognized extras marker",
             )

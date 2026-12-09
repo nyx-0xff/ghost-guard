@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ghost Guard checks staged Git changes on your machine. It reports the rule and location without displaying the secret.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Ghost Guard">
+<meta property="og:description" content="Ghost Guard checks staged Git changes on your machine. It reports the rule and location without displaying the secret.">
+<link rel="alternate" hreflang="pt-BR" href="pt-br.html">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+<title>Ghost Guard · Local Git protection</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell header">
+<a class="wordmark" href="#main"><span aria-hidden="true">GG</span> Ghost Guard</a>
+<nav aria-label="Documentation">
+<a href="#guide">Documentation</a>
+<a href="https://github.com/nyx-0xff/ghost-guard">GitHub</a>
+<a href="pt-br.html" hreflang="pt-BR" lang="pt-BR">Português</a>
+<button type="button" data-theme-button aria-pressed="false" aria-label="Toggle color theme"><span aria-hidden="true">◐</span></button>
+</nav>
+</div></header>
+<main id="main">
+<section class="hero shell">
+<div>
+<p class="eyebrow">Local Git protection</p>
+<h1>Catch exposed secrets before you commit.</h1>
+<p class="lead">Ghost Guard checks staged Git changes on your machine. It reports the rule and location without displaying the secret.</p>
+<div class="actions"><a class="button primary" href="#install">Install</a><a class="button" href="https://github.com/nyx-0xff/ghost-guard/releases/latest">Latest release</a></div>
+</div>
+<figure class="terminal">
+<figcaption><span class="term-dot" aria-hidden="true"></span>Example · blocked commit</figcaption>
+<pre><code><span class="prompt">$</span> ghost-guard scan
+
+Ghost Guard <span class="alert">blocked</span>
+
+file.txt:3   github_token
+
+<span class="muted">A synthetic token triggered github_token.</span></code></pre>
+</figure>
+</section>
+<section class="band" id="install"><div class="shell split">
+<div><p class="eyebrow">Get started</p><h2>Install and run</h2><p>Install the official package, scan your Git index and enable the native hook where appropriate.</p></div>
+<div><pre class="code"><code>python -m pip install nyx-ghost-guard
+ghost-guard scan
+ghost-guard install</code></pre><a href="https://pypi.org/project/nyx-ghost-guard/">PyPI</a></div>
+</div></section>
+<section class="shell guide" id="guide">
+<div class="section-heading"><div><h2>Explore the documentation</h2><p>Find commands, formats and guidance for your workflow.</p></div>
+<label class="search">Search guides<input type="search" data-search placeholder="Search guides" data-unit="guides shown" disabled></label></div>
+<p class="live" data-count aria-live="polite"></p>
+<div class="guides"><article data-guide><h3><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/docs/USAGE.md">CLI and Git hooks</a></h3><p>Reference for scan, install, doctor and configuration. Includes exit codes and pre-commit integration.</p></article>
+<article data-guide><h3><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/docs/THREAT_MODEL.md">Privacy and security</a></h3><p>What is scanned, how paths are protected and the limits of local detection.</p></article>
+<article data-guide><h3><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/docs/INSTALLATION.md">Installation and integrity</a></h3><p>Package verification, distribution channels and release checks.</p></article>
+<article data-guide><h3><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/docs/ASCENSION.md">Measured comparisons</a></h3><p>Reproducible synthetic workloads, protocol and results.</p></article>
+<article data-guide><h3><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/CHANGELOG.md">Changelog</a></h3><p>Changes, fixes and migration information across versions.</p></article>
+<article data-guide><h3><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/SECURITY.md">Report a vulnerability</a></h3><p>Responsible disclosure and project support policy.</p></article></div>
+</section>
+<section class="band"><div class="shell faq">
+<h2>Frequently asked questions</h2>
+<details><summary>What does the scanner read?</summary><p>Added lines in the Git index, including partially staged changes. Binary or oversized inputs can make a scan incomplete.</p></details>
+<details><summary>Does a scan call an external service?</summary><p>The scanner works offline. Gemini advice is optional and requires explicit consent. It receives aggregate counts and categories.</p></details>
+<details><summary>What does an opaque file label mean?</summary><p>Use the local path lookup guide in your authorized worktree. The report omits private filenames.</p></details>
+<p><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/docs/PATHS.md">Local path lookup</a></p>
+</div></section>
+</main>
+<footer><div class="shell footer"><span>Ghost Guard · MIT License · nyx-0xff</span><a href="https://github.com/nyx-0xff/ghost-guard/releases">Browse releases</a><a href="https://github.com/nyx-0xff/ghost-guard/blob/main/LICENSE">MIT</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "ghost-guard",
+  "displayName": "Ghost Guard",
+  "description": "Inspect the local Git index with the Ghost Guard CLI.",
+  "version": "2.1.0",
+  "publisher": "nyx-0xff",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "https://github.com/nyx-0xff/ghost-guard.git"},
+  "engines": {"vscode": "^1.95.0"},
+  "categories": ["Linters", "SCM Providers"],
+  "capabilities": {
+    "untrustedWorkspaces": {"supported": false},
+    "virtualWorkspaces": {"supported": false}
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": ["onView:ghostGuard.results"],
+  "contributes": {
+    "commands": [
+      {"command": "ghostGuard.scan", "title": "Ghost Guard: Scan Git Index", "icon": "$(search)"},
+      {"command": "ghostGuard.hookStatus", "title": "Ghost Guard: Check Hook Status"}
+    ],
+    "views": {"scm": [{"id": "ghostGuard.results", "name": "Ghost Guard", "when": "isWorkspaceTrusted"}]},
+    "menus": {
+      "view/title": [{"command": "ghostGuard.scan", "when": "view == ghostGuard.results", "group": "navigation"}]
+    },
+    "configuration": {
+      "title": "Ghost Guard",
+      "properties": {
+        "ghostGuard.executable": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Absolute path to an installed Ghost Guard executable. The default uses the system PATH."
+        },
+        "ghostGuard.minimumSeverity": {
+          "type": "string", "default": "medium", "enum": ["medium", "high"],
+          "description": "Lowest severity to display. This does not change the scanner's decision."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p tsconfig.json",
+    "test": "npm run compile && node --test tests/report.cjs",
+    "vscode:prepublish": "npm run compile"
+  },
+  "overrides": {"@vscode/vsce": {"minimatch": "11.0.10"}},
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "7.0.2"
+  }
+}

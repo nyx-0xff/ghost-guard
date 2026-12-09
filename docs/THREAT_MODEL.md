@@ -1,5 +1,13 @@
 # Ghost Guard threat model
 
+## Native and editor entry points
+
+Native launchers pass the scanner command directly to the frozen executable. The Windows entry resets the bundle-specific DLL search directory before launching system Git. The explicit POSIX commit path restores the pre-bundle library search value. Installation keeps exact hook ownership and creates a wrapper that starts an independent frozen process. The executable must remain at a trusted, stable path.
+
+The editor extension requires VS Code Workspace Trust. It resolves the configured executable outside the workspace, uses an argument vector and a limited environment, and constrains how long and how much output the subprocess may produce. Reports are screened for supported rule IDs, safe locations and positive line numbers. Diagnostics are not attached to paths that resolve through a symlink outside the workspace. Editor locations represent the staged index, so unstaged edits can shift the matching working-file line. The extension does not install hooks or use Gemini.
+
+Independent index reads can be interleaved with another Git process. The scanner compares both snapshots at the end and fails closed on a detected change. A writer that changes and restores a snapshot between the sampled reads remains outside that detection guarantee.
+
 Ghost Guard helps a developer inspect the index of a local Git worktree before a commit. The protected assets are staged source, credentials, the Gemini key, repository metadata, the Git index and existing hooks. A developer or CI operator controls the decision to run the scanner and the destination of any report.
 
 ## Trust boundaries

@@ -68,7 +68,7 @@ _CANDIDATE = re.compile(r"""(["'])([A-Za-z0-9+/=_-]{20,})\1""")
 _PLACEHOLDER = re.compile(
     r"(?:example|placeholder|changeme|your_|seu_|sua_|dummy|sample|test_key)", re.I
 )
-_HUNK = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+_HUNK = re.compile(rb"^@@ -\d{1,7}(?:,\d{1,7})? \+(\d{1,7})(?:,(\d{1,7}))? @@")
 
 
 def shannon_entropy(text: str) -> float:
@@ -150,18 +150,26 @@ def _lines(content: bytes, is_patch: bool) -> Iterator[tuple[int, str]]:
                     raise _CannotScan("incomplete diff hunk")
                 line_number = int(match[1]) - 1
                 remaining = int(match[2] or b"1")
+                if remaining and line_number < 0:
+                    raise _CannotScan("invalid diff line number")
                 saw_hunk = True
                 continue
+            if raw.startswith(b"@@"):
+                raise _CannotScan("invalid diff hunk")
             if not saw_hunk:
                 if raw.startswith(b"Binary files "):
                     raise _CannotScan("binary change")
                 continue
+            if raw[:1] in {b" ", b"+"} and not remaining:
+                raise _CannotScan("diff hunk exceeds its line count")
             if raw.startswith(b" "):
                 line_number += 1
                 remaining -= 1
                 continue
             if not raw.startswith(b"+"):
-                continue
+                if raw.startswith(b"-") or raw == b"\\ No newline at end of file\n":
+                    continue
+                raise _CannotScan("invalid diff hunk content")
             remaining -= 1
             raw = raw[1:]
         line_number += 1
@@ -199,8 +207,7 @@ def scan(root: Path, entropy: float = 4.3) -> ScanResult:
     if isinstance(entropy, bool) or not isinstance(entropy, (float, int)) or not 0 <= entropy <= 8:
         raise OperationalError("Entropy must be a finite number between 0 and 8.")
     start = time.monotonic()
-    policy_id = git.ignore_id(root)
-    changes = git.staged_changes(root)
+    changes, policy_id = git.staged_snapshot(root)
     ignored = git.ignore_paths(root, policy_id)
     sizes = git.blob_sizes(root, {oid for c in changes if _eligible(c) for oid in _oids(c)})
     additions = {
@@ -265,7 +272,7 @@ def scan(root: Path, entropy: float = 4.3) -> ScanResult:
             skipped.append(Skipped(path, str(exc), True))
         if suppressed:
             skipped.append(Skipped(path, "inline exclusion", False))
-    if git.staged_changes(root) != changes or git.ignore_id(root) != policy_id:
+    if git.staged_snapshot(root) != (changes, policy_id):
         raise OperationalError("The staged index changed during the scan. Run the scan again.")
     elapsed_ms = round((time.monotonic() - start) * 1000, 3)
     categories = tuple(sorted({change_category(change.path) for change in changes}))

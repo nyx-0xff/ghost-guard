@@ -9,7 +9,7 @@ A Ghost Guard inspeciona linhas adicionadas ao índice do Git em repositórios l
 A partir deste checkout, instale o wheel local no ambiente Python escolhido.
 
 ```sh
-python -m pip install --no-index --no-deps dist/nyx_ghost_guard-2.0.1-py3-none-any.whl
+python -m pip install --no-index --no-deps dist/nyx_ghost_guard-2.1.0-py3-none-any.whl
 ghost-guard --version
 ```
 
@@ -54,3 +54,5 @@ O requisito é Python 3.10+ e Git. O relatório identifica as combinações real
 Contribuições devem preservar o núcleo offline, as regressões e a privacidade dos relatórios. [Contribuição](CONTRIBUTING.md) · [Migração da versão 1](CHANGELOG.md) · [Segurança](SECURITY.md)
 
 Autoria original de **nyx-0xff**, sob a [licença MIT](LICENSE).
+
+[Instalação e executáveis](docs/INSTALLATION.md) · [Validação Ascension](docs/ASCENSION.md) · [Resolução de problemas](docs/TROUBLESHOOTING.md)

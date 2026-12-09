@@ -21,3 +21,14 @@
 - O usuário confirmou que a cópia deve aguardar a matriz inteira. A revisão `27f5a9d` concentra as seis versões em um único runner macOS Intel. Run atual: 48383459743.
 - Matriz final aprovada na revisão `27f5a9d`: 15 de 15 jobs, CPython 3.10 a 3.15 nos três sistemas. Avaliação de aceite registrada no relatório.
 - Checkout de destino sincronizado por fast-forward. Wheel e sdist copiados e conferidos por SHA-256. A regra `*.spec` e o executável anterior foram preservados. Main remota, tag e publicação ficam para o mantenedor.
+- Versão 2.0.1 publicada no GitHub e no PyPI como `nyx-ghost-guard`. Tag `e322927` passou na CI 48394425940. Trusted Publishing 48395850171 foi aprovado pela conta autorizada `nyx-0xff`. Os hashes do GitHub e do PyPI e as duas attestations conferem.
+- Instalação pública 2.0.1 confirmada em ambiente limpo. Checkout de destino sincronizado, com os quatro artefatos em `dist/v2.0.1` e os arquivos preexistentes preservados.
+
+## Ascension 2.1.0
+
+- Executável Windows x64 produzido e exercitado contra Git em caminho com espaços. O primeiro smoke passou em instalação, bloqueio, commit e desinstalação; a versão final aguarda a reconstrução após as mudanças de parser.
+- Captura do índice em paralelo e validações de patch malformado implementadas. Baseline Windows 2.0.1 de 120 KB medido em 510,26 ms. Três mutações dirigidas aos limites e à privacidade foram detectadas.
+- Extensão compilada em TypeScript estrito com dois testes iniciais aprovados. Site estático bilíngue e workflows de binários, editor, Pages e Scorecard preparados localmente. Sem publicação externa nesta rodada.
+- Validação 2.1.0: 164 testes em cada CPython Windows de 3.10 a 3.15; cobertura combinada de 97,73% no Python 3.14; 3/3 mutações dirigidas detectadas. Executável Windows x64 e migração de hooks em fixtures, VSIX em perfil isolado, pipx, uv tool, WinGet e esquema Scoop verificados. Auditorias pip/npm sem alertas conhecidos na configuração final avaliada.
+- Benchmark final de 120 KB: 510,26 ms na 2.0.1 e 473,00 ms na 2.1.0, mediana. Comparação de quatro scanners offline em 16 fixtures, sem validação de tokens. Site passou em oito verificações axe. Pontuação de aceite local: 80/100.
+- Pendências externas: runners nativos adicionais, attestations e Scorecard hospedados, Pages, registries, Homebrew em host macOS e Marketplace. A versão pública continua 2.0.1. Finalizar cópia e verificação no checkout indicado.

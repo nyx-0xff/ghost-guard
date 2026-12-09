@@ -6,6 +6,7 @@ import re
 
 # Git plumbing requires a subprocess. Resolve the executable and use an argument vector.
 import subprocess  # nosec B404
+import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -86,6 +87,18 @@ def _read_environment() -> dict[str, str]:
     return env
 
 
+def _commit_environment() -> dict[str, str] | None:
+    if not getattr(sys, "frozen", False):
+        return None
+    env = os.environ.copy()
+    original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+    if original is None:
+        env.pop("LD_LIBRARY_PATH", None)
+    else:
+        env["LD_LIBRARY_PATH"] = original
+    return env
+
+
 def run_git(
     root: Path,
     args: list[str],
@@ -102,7 +115,7 @@ def run_git(
         with subprocess.Popen(  # nosec B603
             argv,
             cwd=root,
-            env=None if commit else _read_environment(),
+            env=_commit_environment() if commit else _read_environment(),
             stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
             stdout=subprocess.DEVNULL if commit else subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -110,16 +123,19 @@ def run_git(
             timer = threading.Timer(timeout, process.kill)
             timer.start()
             writer = None
+            write_failed = threading.Event() if data is not None else None
             try:
-                if data is not None and process.stdin is not None:
+                if data is not None and process.stdin is not None and write_failed is not None:
                     pipe = process.stdin
+                    payload = data
+                    failed = write_failed
 
                     def send_ids() -> None:
                         try:
                             with pipe:
-                                pipe.write(data or b"")
-                        except BrokenPipeError:
-                            pass  # Git's exit status is checked below.
+                                pipe.write(payload)
+                        except OSError:
+                            failed.set()
 
                     writer = threading.Thread(target=send_ids)
                     writer.start()
@@ -130,7 +146,6 @@ def run_git(
                     raise OperationalError(
                         "Git operation failed or timed out. Check the repository and index."
                     )
-                return result
             finally:
                 timer.cancel()
                 if process.poll() is None:
@@ -138,6 +153,9 @@ def run_git(
                 process.wait()
                 if writer is not None:
                     writer.join()
+            if write_failed is not None and write_failed.is_set():
+                raise OperationalError("Unable to send the complete request to Git.")
+            return result
     except OSError:
         raise OperationalError("Unable to execute or read Git.") from None
 
@@ -240,6 +258,31 @@ def ignore_paths(root: Path, oid: str | None) -> set[bytes]:
     if b"\0" in content:
         raise OperationalError(".ghostignore must be UTF-8 text.")
     return {s.strip().encode() for s in lines if s.strip() and not s.strip().startswith("#")}
+
+
+def staged_snapshot(root: Path) -> tuple[list[Change], str | None]:
+    """Read independent index metadata in parallel. The caller verifies both again."""
+    policy: str | None = None
+    failure: OperationalError | None = None
+
+    def read_policy() -> None:
+        nonlocal policy, failure
+        try:
+            policy = ignore_id(root)
+        except OperationalError as exc:
+            failure = exc
+        except Exception:
+            failure = OperationalError("Unable to read the staged ignore policy.")
+
+    worker = threading.Thread(target=read_policy)
+    worker.start()
+    try:
+        changes = staged_changes(root)
+    finally:
+        worker.join()
+    if failure is not None:
+        raise failure
+    return changes, policy
 
 
 def added_blob(root: Path, oid: str) -> bytes:

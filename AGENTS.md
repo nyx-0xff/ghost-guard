@@ -24,11 +24,13 @@ python -m mypy
 python -m bandit -r src
 python tools/check_docs.py
 python -m build
-python tools/verify_dist.py --tag v2.0.1
+python tools/verify_dist.py --tag v2.1.0
 ```
 
 For focused work use `python -m pytest tests/test_git.py` or the relevant module. Integration tests use isolated repositories and synthetic fixtures. Do not run the test suite against personal repositories or real keys. No user data or API access is necessary for tests or benchmark execution. Run `python benchmarks/measure.py ghost_guard.py --formats` when assessing a performance change.
 
 Keep internal types explicit, functions cohesive and subprocess failures distinguishable from findings. A clean scan returns 0, findings return 1, and incomplete scans or operational errors return 2. Reviewers should inspect both normal Git entry points and failure paths, ownership races, privacy boundaries, parser budgets, platform behavior and migrations. Never introduce network access during scans or allow provider output to execute commands or clear a block.
+
+When changing native or editor integrations, keep their runtime isolated, run the relevant smoke checks and distinguish the tested host from configured CI targets. [Architecture](docs/ARCHITECTURE.md) · [Compatibility](docs/COMPATIBILITY.md)
 
 A change is complete when the relevant contracts, full suite, coverage gate, static checks, package and clean install have passed, and both guides match observable behavior. Record the exact host, toolchain and unexecuted checks. Maintainers handle release authorization separately. [Threat model](docs/THREAT_MODEL.md) · [Release procedure](docs/RELEASE.md)

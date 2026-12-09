@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+
+- Add standalone build tooling, a local VS Code extension and a bilingual static site.
+- Overlap independent staged metadata reads and keep the before/after consistency check. Reject invalid patch counters and sanitize Git request failures.
+- Add synthetic properties, bounded fuzz tests, selected mutation checks, performance and offline comparison harnesses, and native distribution candidates.
+
 ## 2.0.1
 
 - The distribution is named `nyx-ghost-guard` on PyPI. The application remains Ghost Guard. Use `ghost-guard` or `python -m ghost_guard`.
