@@ -1,6 +1,6 @@
 # Ascension engineering record
 
-This is a maintainer self-assessment. The reference release is 2.0.1. New functionality is prepared for 2.1.0, with existing package name, command and output contract preserved.
+This maintainer self-assessment records the original 2.1.0 candidate against the 2.0.1 baseline. See the [current validation record](ASCENSION_VALIDATION.md) for public releases, the 2.1.1 candidate and hosted evidence.
 
 ## Reproduce
 

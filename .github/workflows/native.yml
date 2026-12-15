@@ -2,6 +2,11 @@ name: Native build and verification
 
 on:
   workflow_dispatch:
+    inputs:
+      macos_only:
+        description: Validate only the two macOS architectures without producing attestations
+        type: boolean
+        default: false
   pull_request:
     paths: ['src/**', 'tools/*native*.py', 'pyproject.toml', '.github/workflows/native.yml']
 
@@ -13,14 +18,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { runner: windows-2025, arch: x64, artifact: windows-x64 }
-          - { runner: windows-11-arm, arch: arm64, artifact: windows-arm64 }
-          - { runner: ubuntu-22.04, arch: x64, artifact: linux-x64 }
-          - { runner: ubuntu-22.04-arm, arch: arm64, artifact: linux-arm64 }
-          - { runner: macos-15-intel, arch: x64, artifact: macos-x64 }
-          - { runner: macos-15, arch: arm64, artifact: macos-arm64 }
-    runs-on: ${{ matrix.runner }}
+        os: ${{ fromJSON(inputs.macos_only && '["macos"]' || '["windows","linux","macos"]') }}
+        arch: [x64, arm64]
+    runs-on: >-
+      ${{
+        fromJSON('{
+          "windows": {"x64": "windows-2025", "arm64": "windows-11-arm"},
+          "linux": {"x64": "ubuntu-22.04", "arm64": "ubuntu-22.04-arm"},
+          "macos": {"x64": "macos-26-intel", "arm64": "macos-26"}
+        }')[matrix.os][matrix.arch]
+      }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,12 +41,12 @@ jobs:
       - run: python tools/build_native.py --work build/native --output dist/native
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: native-${{ matrix.artifact }}
+          name: native-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/native/
           if-no-files-found: error
 
   attest:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'nyx-0xff/ghost-guard'
+    if: github.event_name == 'workflow_dispatch' && !inputs.macos_only && github.ref == 'refs/heads/main' && github.repository == 'nyx-0xff/ghost-guard'
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 10

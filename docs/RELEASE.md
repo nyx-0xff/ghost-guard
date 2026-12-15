@@ -10,8 +10,8 @@ The distribution is `nyx-ghost-guard`, the import package is `ghost_guard`, and 
 
 ```sh
 python -m build
-python -m twine check --strict dist/nyx_ghost_guard-2.1.0.tar.gz dist/nyx_ghost_guard-2.1.0-py3-none-any.whl
-python tools/verify_dist.py --tag v2.1.0
+python -m twine check --strict dist/nyx_ghost_guard-2.1.1.tar.gz dist/nyx_ghost_guard-2.1.1-py3-none-any.whl
+python tools/verify_dist.py --tag v2.1.1
 ```
 
 The verifier reads the wheel RECORD, recomputes every SHA-256 digest and size, validates project metadata and the license, checks the sdist inventory and installs the wheel offline in an empty environment. It exercises both entry points and runs clean and blocked scans in a disposable repository. It writes `dist/SHA256SUMS`. Each digest identifies the specific build just checked. To compare against the trusted release record, use `sha256sum -c SHA256SUMS` from the distribution directory or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell.
@@ -31,6 +31,8 @@ The wheel digests should match. This procedure verifies reproducibility on the h
 
 For native deliverables, run the [native workflow](../.github/workflows/native.yml) from the reviewed main revision after authorization. Publish only archives whose runtime verification passed. Match the archived binary and SBOM against their SHA-256 manifest, then verify each subject using the expected source commit and workflow.
 
+When macOS capacity interrupts validation, the `macos_only` dispatch input runs just Intel and Apple Silicon on the selected branch. This diagnostic mode skips signing. The release workflow requires a successful full six-target build on main for attestation.
+
 ```sh
 gh attestation verify <archive-or-sbom> --repo nyx-0xff/ghost-guard \
   --signer-workflow nyx-0xff/ghost-guard/.github/workflows/native.yml \
@@ -40,6 +42,8 @@ gh attestation verify <archive-or-sbom> --repo nyx-0xff/ghost-guard \
 Generate registry candidates with `tools/render_channels.py --version <release> --windows-zip <x64-zip> --windows-arm64-zip <arm64-zip> --sdist <sdist> --output <output>`. Include ARM64 when its archive has a stable public release URL. Validate the version directory with `winget validate --manifest <version-directory>`. Scoop uses the same Windows archive digests. Validate the generated JSON against the Scoop app schema before submitting. Test the Homebrew formula in a tap on macOS with `brew install --build-from-source <tap>/ghost-guard` and `brew test <tap>/ghost-guard`. Registry reviews are separate from GitHub Release publication.
 
 The [VS Code extension](../editors/vscode/README.md) requires a verified VSIX, ownership of the `nyx-0xff` Marketplace publisher, and a separate publication authorization. Test the VSIX against the installed CLI in a trusted local workspace before submitting it.
+
+For a version with only an x64 ZIP publicly available, omit `--windows-arm64-zip` from the generator. Re-check the manifest against the published URL and SHA-256. Use the version directory under `winget/manifests` for the [WinGet submission](https://learn.microsoft.com/en-us/windows/package-manager/package/repository). For [Scoop Main](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md), search for an existing package request and obtain maintainer approval of the issue before proposing the manifest. For Homebrew alone, provide only `--version`, `--sdist` and `--output`. The [Homebrew check](../.github/workflows/channels.yml) installs from a local tap on the hosted runner.
 
 PyPI declined the name `ghost-guard` under its name-similarity policy. A maintainer registered a pending publisher for `nyx-ghost-guard`. The GitHub v2.0.0 release retains its original package metadata. Install 2.0.1 or newer for the PyPI distribution.
 

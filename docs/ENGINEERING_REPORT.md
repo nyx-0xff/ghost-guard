@@ -1,5 +1,7 @@
 # Ghost Guard 2.0.0 — relatório de engenharia
 
+Para a release pública 2.1.0, o candidato 2.1.1 e a matriz de aceite mais recente, consulte a [validação Ascension](ASCENSION_VALIDATION.md). O registro abaixo documenta a migração original.
+
 ## Origem e auditoria
 
 Checkout oficial limpo de `main`, revisão `1679c21e28943abb2aebca68e14decf9666822a9`, tag `v1.0.0`. Quatro arquivos rastreados e quatro commits. O script concentrava CLI, ANSI, subprocessos, parsing de diff, entropia, regex, exclusões, dotenv, Gemini e hooks. Git e a biblioteca padrão eram as dependências de execução. A licença MIT atribui a autoria a **nyx-0xff**. [Repositório oficial](https://github.com/nyx-0xff/ghost-guard/tree/v1.0.0)

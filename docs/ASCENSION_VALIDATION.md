@@ -1,6 +1,6 @@
 # Ascension follow-up
 
-The public release is **2.1.0**. The **2.1.1** candidate preserves CLI commands, configuration and JSON Schema v1. It improves performance, rejects malformed Git metadata and confines editor findings to the report's documented scope. The candidate has local validation evidence and awaits its own hosted matrix before release.
+The public release is **2.1.0**. The **2.1.1** candidate preserves CLI commands, configuration and JSON Schema v1. It improves performance, rejects malformed Git metadata and confines editor findings to the report's documented scope. The candidate revision under validation is [42d66c2](https://github.com/nyx-0xff/ghost-guard/commit/42d66c2385f2faa9683984cc45a2fad8f7f216be).
 
 ## Published and hosted evidence
 
@@ -16,6 +16,10 @@ The public release is **2.1.0**. The **2.1.1** candidate preserves CLI commands,
 [GitHub release](https://github.com/nyx-0xff/ghost-guard/releases/tag/v2.1.0) · [PyPI](https://pypi.org/project/nyx-ghost-guard/2.1.0/) · [Tag CI](https://github.com/nyx-0xff/ghost-guard/actions/runs/48406288245) · [Native build](https://github.com/nyx-0xff/ghost-guard/actions/runs/48408220544) · [Site deploy](https://github.com/nyx-0xff/ghost-guard/actions/runs/48408228008)
 
 ## Candidate quality
+
+The [hosted matrix](https://github.com/nyx-0xff/ghost-guard/actions/runs/49653458066) passed 184 tests on every CPython 3.10–3.15 job on Windows and Linux. The Linux [quality job](https://github.com/nyx-0xff/ghost-guard/actions/runs/49653458066/job/152932281902) reported 99.68% combined coverage and nine killed mutants. Distribution checks passed. Windows and Linux x64 and ARM64 [standalone jobs](https://github.com/nyx-0xff/ghost-guard/actions/runs/49653770680) passed and their archive headers, SHA-256 and CycloneDX inventories were checked locally. The [editor job](https://github.com/nyx-0xff/ghost-guard/actions/runs/49653458104) passed. Its packaged JavaScript and metadata match the smoke-tested local VSIX after normalizing line endings. The [Homebrew test](https://github.com/nyx-0xff/ghost-guard/actions/runs/49653458152) and macOS jobs were queued at this checkpoint.
+
+WinGet and Scoop also passed manifest validation for an x64-only 2.1.0 candidate. From the URLs in both manifests, the public archive matched the release digest and passed a command and Git-hook smoke. WinGet reported Git.Git as an unchecked dependency. The Git.Git package was found separately in the official catalog. Direct local WinGet installation is disabled by host policy.
 
 - The first Windows x64 matrix passed 177 tests per interpreter on CPython 3.10.22, 3.11.18, 3.12.16, 3.13.18, 3.14.10 and 3.15.2. After adding recovery and output regressions, **184 tests passed** on 3.14.10 with **921/922 lines (99.89%)**, **316/320 branches (98.75%)** and **99.60% combined coverage**. The Windows run misses the POSIX hard-link publication and retry branches and two cleanup exits. The coverage configuration counts all of them.
 - **Nine of nine targeted mutants killed**. New properties check signature prefilter equivalence for generated matches and Git batch framing for arbitrary synthetic payloads. Subprocess tests cover a closed request pipe and timeout. Hook tests exercise concurrent removal, recovery bytes and lock failures.
