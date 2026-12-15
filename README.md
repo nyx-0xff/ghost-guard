@@ -2,16 +2,18 @@
 
 Ghost Guard checks additions staged in a local Git repository for credential signatures and high-entropy literals. Its pre-commit hook returns a nonzero exit code when a rule matches or the scanner cannot finish. The scanner runs offline with Python's standard library and Git.
 
-[Português brasileiro](README.pt-BR.md) · [Configuration and commands](docs/USAGE.md) · [Engineering results](docs/ENGINEERING_REPORT.md)
+[Português brasileiro](README.pt-BR.md) · [Configuration and commands](docs/USAGE.md) · [Official site](https://nyx-0xff.github.io/ghost-guard/) · [Engineering results](docs/ENGINEERING_REPORT.md)
 
 ## Quick start
 
-From this reviewed checkout, install the local wheel in your environment. Substitute the path to the wheel if your current directory is elsewhere.
+Install the current public Python package.
 
 ```sh
-python -m pip install --no-index --no-deps dist/nyx_ghost_guard-2.1.0-py3-none-any.whl
+python -m pip install --upgrade nyx-ghost-guard
 ghost-guard --version
 ```
+
+The release also supplies an offline wheel, a standalone Windows x64 ZIP and a VSIX. [GitHub Releases](https://github.com/nyx-0xff/ghost-guard/releases/latest)
 
 From the root of your own project, stage a change and run the scanner. Run `install` once if you want Git to run it before future commits.
 

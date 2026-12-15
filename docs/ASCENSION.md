@@ -75,7 +75,9 @@ Ghost Guard and Gitleaks have executable-based integration paths. The release di
 - Two extension unit tests and the native CLI adapter smoke passed. VS Code installed and listed the VSIX as `nyx-0xff.ghost-guard@2.1.0` in an isolated profile. The site rendered in Portuguese and English at desktop and mobile widths, and passed eight automated axe checks across light and dark themes. Automated checks do not certify WCAG conformance.
 - Wheel and sdist passed Twine and the offline install verifier. pipx and uv tool installed and launched the local wheel without reaching a package index. WinGet validated the manifest and reported that its Git dependency was outside this validation. The Scoop manifest matched its published JSON schema. The Homebrew formula is a candidate; no brew test ran on this host. The package in the public PyPI and GitHub channels remains 2.0.1.
 
-## Acceptance
+See [follow-up validation](ASCENSION_VALIDATION.md) for the published 2.1.0 and the 2.1.1 candidate.
+
+## Acceptance at the initial local review
 
 **80/100 for the locally evidenced candidate.** Unrun platforms, pending publication and limits of the evaluation reduce the score.
 

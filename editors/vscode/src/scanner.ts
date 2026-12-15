@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { access, realpath } from "node:fs/promises";
+import { access, lstat, realpath } from "node:fs/promises";
 import { constants } from "node:fs";
 import { delimiter, isAbsolute, join, relative, sep } from "node:path";
 
@@ -32,6 +32,11 @@ async function resolveExecutable(root: string, explicit: string): Promise<string
 }
 
 export async function runScanner(root: string, explicit: string, command: "scan" | "status"): Promise<string> {
+  // Do not let the CLI discover and inspect a parent repository outside the workspace.
+  const marker = await lstat(join(root, ".git")).catch(() => undefined);
+  if (!marker || (!marker.isDirectory() && !marker.isFile())) {
+    throw new Error("Open a Git worktree root to use Ghost Guard.");
+  }
   const executable = await resolveExecutable(root, explicit);
   const vars = new Set([
     "PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE",

@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import asdict
 from pathlib import Path
 
@@ -72,3 +73,21 @@ def test_failure_does_not_leave_partial_config(tmp_path, monkeypatch):
     with pytest.raises(OperationalError, match="atomically"):
         config.init(tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_config_replacement_is_rejected_before_read(tmp_path, monkeypatch):
+    config.init(tmp_path)
+    monkeypatch.setattr(os.path, "samestat", lambda *_args: False)
+    with pytest.raises(OperationalError, match="changed during open"):
+        config.load(tmp_path)
+
+
+def test_configuration_creation_failure_before_open_keeps_directory_empty(tmp_path, monkeypatch):
+    def deny_temp_file(**_options):
+        raise PermissionError("sensitive synthetic worktree")
+
+    monkeypatch.setattr(config, "NamedTemporaryFile", deny_temp_file)
+    with pytest.raises(OperationalError, match="atomically") as exc:
+        config.init(tmp_path)
+    assert "sensitive" not in str(exc.value)
+    assert not list(tmp_path.iterdir())

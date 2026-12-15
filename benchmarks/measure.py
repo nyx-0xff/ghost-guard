@@ -21,15 +21,38 @@ def execute(args, root, expected=0):
     return (time.perf_counter_ns() - start) / 1e6
 
 
-def series(args, root, repeat, expected=0):
-    times = sorted(execute(args, root, expected) for _ in range(repeat))
+def summarize(samples):
+    times = sorted(samples)
     return {
         "median_ms": round(statistics.median(times), 2),
-        "p95_ms": round(times[math.ceil(0.95 * repeat) - 1], 2),
+        "p95_ms": round(times[math.ceil(0.95 * len(times)) - 1], 2),
         "min_ms": round(min(times), 2),
         "max_ms": round(max(times), 2),
         "stdev_ms": round(statistics.pstdev(times), 2),
     }
+
+
+def series(args, root, repeat, expected=0):
+    return summarize(execute(args, root, expected) for _ in range(repeat))
+
+
+def compare_120kb(scripts, root, repeat):
+    path = root / "source.txt"
+    path.write_bytes(b"widget = 17\n" * 10_000)
+    execute(["git", "add", "--", path.name], root)
+    commands = [[sys.executable, str(script.resolve()), "scan"] for script in scripts]
+    samples = [[] for _ in commands]
+    for command in commands:
+        execute(command, root)
+    for trial in range(repeat):
+        # Reverse execution order on alternate trials to limit startup and host-load bias.
+        order = range(len(commands)) if trial % 2 == 0 else reversed(range(len(commands)))
+        for index in order:
+            samples[index].append(execute(commands[index], root))
+    return [
+        {"script": script.as_posix(), "samples_ms": values, **summarize(values)}
+        for script, values in zip(scripts, samples)
+    ]
 
 
 def main():
@@ -38,6 +61,13 @@ def main():
     parser.add_argument("--repeat", type=int, default=7)
     parser.add_argument("--formats", action="store_true")
     parser.add_argument("--many-files", action="store_true", help="measure 24 added files only")
+    parser.add_argument(
+        "--compare",
+        metavar="SCRIPT",
+        type=Path,
+        nargs="+",
+        help="compare identical 120 KB staged data",
+    )
     args = parser.parse_args()
     if args.repeat < 2:
         parser.error("specify at least two repetitions")
@@ -59,6 +89,11 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         execute(["git", "init", "-q"], root)
+        if args.compare:
+            report["bytes"] = 120_000
+            report["comparison"] = compare_120kb([args.script, *args.compare], root, args.repeat)
+            print(json.dumps(report, indent=2))
+            return
         if args.many_files:
             for number in range(24):
                 (root / f"fixture-{number}.txt").write_bytes(f"widget = {number}\n".encode() * 400)

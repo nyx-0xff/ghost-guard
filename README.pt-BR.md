@@ -2,16 +2,18 @@
 
 A Ghost Guard inspeciona linhas adicionadas ao índice do Git em repositórios locais. Detecta assinaturas de credenciais e literais de alta entropia. Quando encontra uma ocorrência ou não consegue terminar a análise, o hook impede o commit. O scanner funciona offline com Git e a biblioteca padrão do Python.
 
-[English](README.md) · [Referência dos comandos](docs/USAGE.md) · [Resultados da engenharia](docs/ENGINEERING_REPORT.md)
+[English](README.md) · [Referência dos comandos](docs/USAGE.md) · [Site oficial](https://nyx-0xff.github.io/ghost-guard/pt-br.html) · [Resultados da engenharia](docs/ENGINEERING_REPORT.md)
 
 ## Primeira execução
 
-A partir deste checkout, instale o wheel local no ambiente Python escolhido.
+Instale a versão pública no ambiente Python escolhido.
 
 ```sh
-python -m pip install --no-index --no-deps dist/nyx_ghost_guard-2.1.0-py3-none-any.whl
+python -m pip install --upgrade nyx-ghost-guard
 ghost-guard --version
 ```
+
+A release também oferece um wheel para instalação offline, um ZIP standalone Windows x64 e um VSIX. [GitHub Releases](https://github.com/nyx-0xff/ghost-guard/releases/latest)
 
 Entre em um repositório seu, prepare uma alteração e examine o índice. Use `install` uma vez para executar a mesma proteção antes de cada commit.
 

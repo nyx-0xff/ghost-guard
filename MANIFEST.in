@@ -4,3 +4,4 @@ recursive-include benchmarks *.py *.json
 recursive-include tests *.py *.json
 recursive-include tools *.py
 recursive-include tools/native_licenses *.txt
+include editors/vscode/src/report.ts

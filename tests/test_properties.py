@@ -1,18 +1,50 @@
 """Synthetic parser properties and controlled fuzz inputs."""
 
 import random
+from pathlib import Path
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from hypothesis.database import InMemoryExampleDatabase
 
-from ghost_guard import core
+from ghost_guard import core, git
+from ghost_guard.exceptions import OperationalError
 
 LINE = st.text(
     alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\r\n\x00"),
     max_size=70,
 )
+SIGNED_LINE = st.one_of(
+    *(
+        st.from_regex(pattern, fullmatch=True).map(lambda text: f"({text})")
+        for pattern in core.PATTERNS.values()
+    )
+)
+
+
+@given(SIGNED_LINE)
+@settings(database=InMemoryExampleDatabase())
+def test_signature_prefilter_preserves_all_matching_rules(line):
+    expected = [rule for rule, pattern in core.PATTERNS.items() if pattern.search(line)]
+    assert expected
+    assert list(core.detect(line, 8)) == expected
+
+
+@given(st.lists(st.binary(max_size=80), min_size=1, max_size=7), st.binary(min_size=1))
+@settings(database=InMemoryExampleDatabase())
+def test_git_batch_preserves_binary_boundaries_and_rejects_trailing_data(blobs, trailing):
+    objects = {f"{index:040x}": blob for index, blob in enumerate(blobs)}
+    sizes = {oid: len(blob) for oid, blob in objects.items()}
+    response = b"".join(
+        f"{oid} blob {len(blob)}\n".encode() + blob + b"\n" for oid, blob in objects.items()
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(git, "run_git", lambda *_args, **_kwargs: response)
+        assert git.added_blobs(Path("."), sizes) == objects
+        patch.setattr(git, "run_git", lambda *_args, **_kwargs: response + trailing)
+        with pytest.raises(OperationalError, match="unexpected staged blob data"):
+            git.added_blobs(Path("."), sizes)
 
 
 @given(st.lists(LINE, min_size=1, max_size=20), st.integers(min_value=1, max_value=1000))

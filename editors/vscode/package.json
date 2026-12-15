@@ -2,7 +2,7 @@
   "name": "ghost-guard",
   "displayName": "Ghost Guard",
   "description": "Inspect the local Git index with the Ghost Guard CLI.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "publisher": "nyx-0xff",
   "license": "MIT",
   "repository": {"type": "git", "url": "https://github.com/nyx-0xff/ghost-guard.git"},

@@ -1,0 +1,48 @@
+name: Homebrew install test
+
+on:
+  push:
+    paths: ['tools/render_channels.py', '.github/workflows/channels.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  homebrew:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
+      - name: Verify the public sdist and render a tap candidate
+        shell: bash
+        run: |
+          name=nyx_ghost_guard-2.1.0.tar.gz
+          url="https://github.com/nyx-0xff/ghost-guard/releases/download/v2.1.0/$name"
+          curl --proto '=https' --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/$name" "$url"
+          printf 'f682b793f5a90042e3f09c12ce358c71205f9169101ebf9aa651af1773c7076e  %s\n' \
+            "$RUNNER_TEMP/$name" | shasum -a 256 --check
+          python tools/render_channels.py --version 2.1.0 \
+            --sdist "$RUNNER_TEMP/$name" --output "$RUNNER_TEMP/ghost-guard-channels"
+      - name: Install, test and remove from an isolated local tap
+        shell: bash
+        run: |
+          tap=nyx-0xff/ghost-guard-validation
+          formula="$tap/ghost-guard"
+          tap_root="$(brew --repository)/Library/Taps/nyx-0xff/homebrew-ghost-guard-validation"
+          mkdir -p "$tap_root/Formula"
+          git -C "$tap_root" init --quiet
+          install -m 644 "$RUNNER_TEMP/ghost-guard-channels/homebrew/ghost-guard.rb" \
+            "$tap_root/Formula/ghost-guard.rb"
+          brew install --build-from-source "$formula"
+          brew test "$formula"
+          brew uninstall "$formula"

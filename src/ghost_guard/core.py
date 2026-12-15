@@ -65,6 +65,10 @@ _ASSIGN = re.compile(
     r"""(?i)(?:api[_-]?key|secret|token|passwd|password|auth|credential|private[_-]?key)["']?\s*[:=]\s*(["'])([^"'\s]{16,})\1"""
 )
 _CANDIDATE = re.compile(r"""(["'])([A-Za-z0-9+/=_-]{20,})\1""")
+# A signature must contain one of these literals, and both generic rules require a quote.
+_DETECTION_MARKER = re.compile(
+    r"""AKIA|ASIA|gh[pousr]_|github_pat_|AIza|[sp]k[_-]|xox|-----BEGIN|eyJ|["']"""
+)
 _PLACEHOLDER = re.compile(
     r"(?:example|placeholder|changeme|your_|seu_|sua_|dummy|sample|test_key)", re.I
 )
@@ -79,6 +83,8 @@ def shannon_entropy(text: str) -> float:
 
 def detect(line: str, threshold: float) -> Iterator[str]:
     """Yield each applicable rule once per line, preferring signatures at overlapping spans."""
+    if not _DETECTION_MARKER.search(line):
+        return
     occupied: set[tuple[int, int]] = set()
     for rule, pattern in PATTERNS.items():
         matches = [match.span() for match in pattern.finditer(line)]

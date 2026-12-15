@@ -1,5 +1,6 @@
 """Exercise public CLI contracts against real, isolated indexes."""
 
+import io
 import json
 import subprocess
 import sys
@@ -30,6 +31,29 @@ def repo(tmp_path, monkeypatch):
 def stage(repo, content):
     (repo / "file.txt").write_bytes(content)
     git(repo, "add", "--", "file.txt")
+
+
+def test_report_sink_failure_is_operational(repo, monkeypatch):
+    class ClosedReader(io.StringIO):
+        def write(self, text):
+            raise BrokenPipeError("synthetic private reader")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", ClosedReader())
+        assert cli.main(["scan", "--format", "json"]) == 2
+
+
+def test_ascii_terminal_can_show_unicode_diagnostic(repo, monkeypatch):
+    def unavailable(_root):
+        raise OperationalError("Análise indisponível.")
+
+    terminal = io.TextIOWrapper(io.BytesIO(), encoding="ascii", write_through=True)
+    monkeypatch.setattr(config, "load", unavailable)
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", terminal)
+        assert cli.main(["scan"]) == 2
+    text = terminal.buffer.getvalue().decode("ascii")
+    assert "An\\xe1lise indispon\\xedvel." in text
 
 
 def command(capsys, *args, code=0):

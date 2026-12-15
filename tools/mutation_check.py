@@ -8,19 +8,54 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATIONS = (
-    ("accept zero line number", "if remaining and line_number < 0:", "if False:"),
+    ("core", "accept zero line number", "if remaining and line_number < 0:", "if False:"),
     (
+        "core",
         "accept incomplete hunk",
         "if is_patch and (remaining or not saw_hunk):",
         "if is_patch and not saw_hunk:",
     ),
     (
+        "core",
         "disclose unknown path",
         'else f"[staged-file-{position:04d}]"',
         'else raw.decode("ascii", errors="replace")',
     ),
+    ("core", "drop AWS access key prefix", "AKIA|ASIA|gh[pousr]_", "ASIA|gh[pousr]_"),
+    ("git", "accept extra batch data", "if response.read(1):", "if False:"),
+    (
+        "git",
+        "accept mixed Git object ID lengths",
+        "if not path or len(old) != len(new):",
+        "if not path:",
+    ),
+    (
+        "hooks",
+        "remove launcher after failed reinspection",
+        "except (OSError, OperationalError):\n            owned = False",
+        "except (OSError, OperationalError):\n            owned = True",
+    ),
+    (
+        "hooks",
+        "claim a vanished concurrent launcher",
+        'if state == "absent":\n                    raise',
+        'if state == "absent":\n                    return "installed"',
+    ),
+    (
+        "config",
+        "trust a replaced configuration file",
+        "if not os.path.samestat(info, os.fstat(handle.fileno())):",
+        "if False:",
+    ),
 )
-TARGETS = ["tests/test_core.py", "tests/test_properties.py"]
+TARGETS = [
+    "tests/test_core.py",
+    "tests/test_properties.py",
+    "tests/test_git.py::test_rename_metadata_requires_both_paths_and_matching_oid_lengths",
+    "tests/test_hooks.py::test_uninspectable_quarantined_hook_is_restored",
+    "tests/test_hooks.py::test_install_cannot_claim_a_concurrent_launcher_that_disappeared",
+    "tests/test_config.py::test_config_replacement_is_rejected_before_read",
+]
 
 
 def test(root: Path) -> subprocess.CompletedProcess[bytes]:
@@ -46,14 +81,15 @@ def main() -> None:
         shutil.copyfile(ROOT / "pyproject.toml", sandbox / "pyproject.toml")
         if test(sandbox).returncode != 0:
             raise SystemExit("The unmodified test selection failed.")
-        target = sandbox / "src/ghost_guard/core.py"
-        original = target.read_text(encoding="utf-8")
         survived = []
-        for label, old, new in MUTATIONS:
+        for module, label, old, new in MUTATIONS:
+            target = sandbox / "src/ghost_guard" / f"{module}.py"
+            original = target.read_text(encoding="utf-8")
             if original.count(old) != 1:
                 raise SystemExit(f"Mutation target changed: {label}")
             target.write_text(original.replace(old, new), encoding="utf-8")
             result = test(sandbox)
+            target.write_text(original, encoding="utf-8")
             if result.returncode not in (0, 1):
                 raise SystemExit(f"Mutation run failed operationally: {label}")
             if result.returncode == 0:

@@ -11,6 +11,7 @@ from ghost_guard.git import Change
 @pytest.mark.parametrize(
     ("rule", "value"),
     [
+        ("aws_access_key", "AKIA" + "Z" * 16),
         ("aws_access_key", "ASIA" + "X" * 16),
         ("github_token", "ghp_" + "Q" * 36),
         ("github_pat", "github_pat_" + "Q" * 24),

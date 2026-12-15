@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
-const { mkdtempSync, realpathSync, rmSync, writeFileSync } = require("node:fs");
+const { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join, resolve } = require("node:path");
 const { isWithin, runScanner } = require("../dist/scanner");
@@ -22,6 +22,9 @@ async function main() {
       { path: "file.txt", line: 1, rule: "github_token", severity: "high" }
     ]);
     await assert.rejects(runScanner(root, join(root, "ghost-guard"), "scan"));
+    const nested = join(root, "nested");
+    mkdirSync(nested);
+    await assert.rejects(runScanner(nested, executable, "scan"), /worktree root/);
     console.log("Editor scanner adapter verified against the native CLI.");
   } finally {
     if (realpathSync(root) === root && root !== parent && isWithin(parent, root)) {

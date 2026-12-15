@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.1 — unreleased
+
+- Skip signature and entropy checks on lines that cannot contain a candidate. Keep the existing rules, thresholds and report contract.
+- Restrict VS Code findings to the CLI's public vocabulary, reject reports from other commands and prevent implicit scans of parent repositories.
+- Reject incomplete rename metadata and mixed Git object ID lengths.
+- Add synthetic detector and Git batch properties, recovery tests and additional targeted mutants.
+- Generate WinGet and Scoop candidates for both verified Windows architectures when both release archives are supplied.
+
 ## 2.1.0
 
 - Add standalone build tooling, a local VS Code extension and a bilingual static site.

@@ -16,6 +16,17 @@ const rules = new Set([
   "slack_token", "private_key", "jwt", "high_risk_assignment", "high_entropy_string",
 ]);
 
+// The corresponding CLI vocabulary is covered by the offline contract test.
+const publicPaths = new Set([
+  "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Cargo.lock",
+  ".env", ".env.example", ".ghostignore", ".ghostguard.json", ".gitignore",
+  ".github/workflows/ci.yml", "AGENTS.md", "CHANGELOG.md", "Dockerfile", "LICENSE",
+  "Makefile", "README.md", "README.pt-BR.md", "SECURITY.md", "app.py", "config.py",
+  "config.txt", "file.txt", "ghost_guard.py", "main.py", "package.json",
+  "pyproject.toml", "requirements.txt", "setup.py", "src/app.py", "src/main.py",
+  "src/index.ts",
+]);
+
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Invalid Ghost Guard report.");
@@ -24,15 +35,13 @@ function object(value: unknown): Record<string, unknown> {
 }
 
 export function isLocalPath(value: string): boolean {
-  return value.length <= 160 && value.split("/").every(
-    (part) => /^[A-Za-z0-9._-]+$/.test(part) && part !== "." && part !== "..",
-  );
+  return publicPaths.has(value);
 }
 
 export function parseReport(text: string): Report {
   const value = object(JSON.parse(text));
   const state = value.state;
-  if (value.schema_version !== 1 || !Array.isArray(value.findings) ||
+  if (value.schema_version !== 1 || value.command !== "scan" || !Array.isArray(value.findings) ||
       !Array.isArray(value.skipped) || value.findings.length > 1024 ||
       (state !== "clean" && state !== "blocked" && state !== "incomplete" && state !== "error")) {
     throw new Error("Unsupported Ghost Guard report.");

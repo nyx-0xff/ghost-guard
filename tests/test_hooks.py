@@ -66,6 +66,51 @@ def test_windows_inspection_retries_sharing_violation(repo, monkeypatch):
     assert attempts == 2
 
 
+def test_persistent_sharing_violation_preserves_hook(repo, monkeypatch):
+    hooks.install(repo)
+    hook = repo / ".git/hooks/pre-commit"
+    original = hook.read_bytes()
+
+    def locked(_path, _expected):
+        raise PermissionError("synthetic private lock details")
+
+    monkeypatch.setattr(hooks, "_WINDOWS", True)
+    monkeypatch.setattr(hooks, "_inspect", locked)
+    with pytest.raises(OperationalError, match="Cannot inspect") as exc:
+        hooks.status(repo)
+    assert "private" not in str(exc.value)
+    assert hook.read_bytes() == original
+
+
+def test_install_cannot_claim_a_concurrent_launcher_that_disappeared(repo, monkeypatch):
+    def vanished(_source, _destination):
+        raise FileExistsError
+
+    monkeypatch.setattr(hooks, "_publish", vanished)
+    with pytest.raises(OperationalError, match="installation failed"):
+        hooks.install(repo)
+    assert hooks.status(repo) == "absent"
+    assert not list((repo / ".git/hooks").glob(".ghost-guard-*"))
+
+
+def test_uninspectable_quarantined_hook_is_restored(repo, monkeypatch):
+    hooks.install(repo)
+    path = repo / ".git/hooks/pre-commit"
+    original = path.read_bytes()
+    inspect_state = hooks._state
+
+    def busy_after_rename(candidate, expected):
+        if candidate.parent.name.startswith(".ghost-guard-recovery-"):
+            raise PermissionError("synthetic lock")
+        return inspect_state(candidate, expected)
+
+    monkeypatch.setattr(hooks, "_state", busy_after_rename)
+    with pytest.raises(OperationalError, match="restored"):
+        hooks.uninstall(repo)
+    assert path.read_bytes() == original
+    assert not list(path.parent.glob(".ghost-guard-*"))
+
+
 def test_foreign_and_modified_hooks_preserved(repo):
     hook = repo / ".git/hooks/pre-commit"
     for original in (b"#!/bin/sh\necho ghost_guard.py\n", hooks._launcher()[:-2] + b"!\n"):
@@ -218,3 +263,38 @@ def test_uninstall_racing_replacement(repo, monkeypatch, second_writer):
 def test_installed_layout_invocation(monkeypatch, tmp_path):
     monkeypatch.setattr(hooks, "__file__", str(tmp_path / "site-packages/ghost_guard/hooks.py"))
     assert hooks._launcher().endswith(b"-I -m ghost_guard scan\n")
+
+
+def test_uninstall_is_idempotent_when_another_process_removes_hook(repo, monkeypatch):
+    hooks.install(repo)
+    path = repo / ".git/hooks/pre-commit"
+    rename = Path.rename
+
+    def remove_first(source, dest):
+        if source == path:
+            path.unlink()
+        return rename(source, dest)
+
+    monkeypatch.setattr(Path, "rename", remove_first)
+    assert hooks.uninstall(repo) == "absent"
+    assert not list(path.parent.glob(".ghost-guard-*"))
+
+
+def test_interrupted_uninstall_keeps_exact_launcher_for_recovery(repo, monkeypatch):
+    hooks.install(repo)
+    path = repo / ".git/hooks/pre-commit"
+    previous = path.read_bytes()
+    unlink = Path.unlink
+
+    def deny_recovery_unlink(file, *args, **kwargs):
+        if file.parent.name.startswith(".ghost-guard-recovery-"):
+            raise PermissionError("sensitive synthetic path")
+        return unlink(file, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", deny_recovery_unlink)
+    with pytest.raises(OperationalError, match="Removal interrupted") as error:
+        hooks.uninstall(repo)
+    assert "synthetic" not in str(error.value)
+    assert not path.exists()
+    (saved,) = path.parent.glob(".ghost-guard-recovery-*/pre-commit")
+    assert saved.read_bytes() == previous

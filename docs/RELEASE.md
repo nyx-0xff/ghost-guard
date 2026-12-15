@@ -29,7 +29,17 @@ The wheel digests should match. This procedure verifies reproducibility on the h
 
 ## Trusted Publishing
 
-For native deliverables, run the [native workflow](../.github/workflows/native.yml) from the reviewed main revision after authorization. Publish only archives whose runtime verification passed. Compare local hashes and verify the native provenance using `gh attestation verify <archive> --repo nyx-0xff/ghost-guard` once a hosted attestation exists. Generate registry candidates with `tools/render_channels.py` from the exact archive and sdist intended for release. Submit each registry or Marketplace entry separately.
+For native deliverables, run the [native workflow](../.github/workflows/native.yml) from the reviewed main revision after authorization. Publish only archives whose runtime verification passed. Match the archived binary and SBOM against their SHA-256 manifest, then verify each subject using the expected source commit and workflow.
+
+```sh
+gh attestation verify <archive-or-sbom> --repo nyx-0xff/ghost-guard \
+  --signer-workflow nyx-0xff/ghost-guard/.github/workflows/native.yml \
+  --source-ref refs/heads/main --source-digest <full-commit-sha> --deny-self-hosted-runners
+```
+
+Generate registry candidates with `tools/render_channels.py --version <release> --windows-zip <x64-zip> --windows-arm64-zip <arm64-zip> --sdist <sdist> --output <output>`. Include ARM64 when its archive has a stable public release URL. Validate the version directory with `winget validate --manifest <version-directory>`. Scoop uses the same Windows archive digests. Validate the generated JSON against the Scoop app schema before submitting. Test the Homebrew formula in a tap on macOS with `brew install --build-from-source <tap>/ghost-guard` and `brew test <tap>/ghost-guard`. Registry reviews are separate from GitHub Release publication.
+
+The [VS Code extension](../editors/vscode/README.md) requires a verified VSIX, ownership of the `nyx-0xff` Marketplace publisher, and a separate publication authorization. Test the VSIX against the installed CLI in a trusted local workspace before submitting it.
 
 PyPI declined the name `ghost-guard` under its name-similarity policy. A maintainer registered a pending publisher for `nyx-ghost-guard`. The GitHub v2.0.0 release retains its original package metadata. Install 2.0.1 or newer for the PyPI distribution.
 

@@ -207,10 +207,12 @@ def staged_changes(root: Path) -> list[Change]:
             break
         old_mode, mode, old, new, status = (field.decode("ascii") for field in match.groups())
         path = next(fields, b"")
+        if not path or len(old) != len(new):
+            break
         if status == "R100":
             path = next(fields, b"")
-        if not path:
-            break
+            if not path:
+                break
         changes.append(Change(path, old_mode, mode, old, new, status))
         if len(changes) > MAX_FILES:
             raise OperationalError("Staged file count exceeds the scan limit.")

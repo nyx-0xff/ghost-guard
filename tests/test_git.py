@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 from dataclasses import asdict
 
 import pytest
@@ -192,10 +193,38 @@ def test_missing_git_invalid_root_and_output_limit(repo, monkeypatch):
         git.repo_root(repo)
 
 
+def test_git_request_errors_are_reported_when_child_closes_stdin(repo, monkeypatch):
+    monkeypatch.setattr(git, "_executable", lambda: sys.executable)
+    monkeypatch.setattr(git, "_READ_FLAGS", [])
+    # The child finishes successfully without consuming the request.
+    with pytest.raises(OperationalError, match="complete request"):
+        git.run_git(repo, ["-I", "-c", "pass"], data=b"x" * (1024 * 1024))
+
+
+def test_git_timeout_ends_with_operational_error(repo, monkeypatch):
+    monkeypatch.setattr(git, "_executable", lambda: sys.executable)
+    monkeypatch.setattr(git, "_READ_FLAGS", [])
+    with pytest.raises(OperationalError, match="timed out"):
+        git.run_git(repo, ["-I", "-c", "import time; time.sleep(60)"], timeout=0.1)
+
+
 @pytest.mark.parametrize(
     "raw", [b"x\0", b"\0abc", b":000000 100644 " + b"0" * 40 + b" " + b"a" * 40 + b" A\0\0"]
 )
 def test_malformed_nul_metadata_is_operational(repo, monkeypatch, raw):
+    monkeypatch.setattr(git, "run_git", lambda *args, **kwargs: raw)
+    with pytest.raises(OperationalError, match="metadata"):
+        git.staged_changes(repo)
+
+
+@pytest.mark.parametrize(
+    ("old_length", "paths"),
+    [(40, b"\0new\0"), (40, b"old\0"), (64, b"old\0new\0"), (40, b"old\0new")],
+)
+def test_rename_metadata_requires_both_paths_and_matching_oid_lengths(
+    repo, monkeypatch, old_length, paths
+):
+    raw = b":100644 100644 " + b"a" * old_length + b" " + b"a" * 40 + b" R100\0" + paths
     monkeypatch.setattr(git, "run_git", lambda *args, **kwargs: raw)
     with pytest.raises(OperationalError, match="metadata"):
         git.staged_changes(repo)

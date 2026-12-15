@@ -33,3 +33,24 @@
 - Benchmark final de 120 KB: 510,26 ms na 2.0.1 e 473,00 ms na 2.1.0, mediana. Comparação de quatro scanners offline em 16 fixtures, sem validação de tokens. Site passou em oito verificações axe. Pontuação de aceite local: 80/100.
 - Checkout local sincronizado por fast-forward. `dist/ghost-guard.exe` agora retorna 2.1.0. O executável v1 foi preservado como backup e a alteração local no `.gitignore` foi reaplicada. Pacotes, VSIX e benchmarks foram copiados para `dist/v2.1.0`.
 - Pendências externas: runners nativos adicionais, attestations e Scorecard hospedados, Pages, registries, Homebrew em host macOS e Marketplace. A versão pública continua 2.0.1. Nenhum push ou publicação foi feito para a 2.1.0.
+
+## Publicação 2.1.0
+
+- A tag `v2.1.0` em `585b0d1` passou nos 15 jobs da CI `48406288245`.
+- A GitHub Release foi publicada por `nyx-0xff` com nove arquivos verificados, incluindo o executável Windows x64 e o VSIX.
+- `nyx-ghost-guard==2.1.0` foi publicado via OIDC na execução `48407332838`. Os hashes do wheel e do sdist conferem entre GitHub e PyPI. Ambos têm attestations no PyPI.
+- A instalação pública do wheel e os dois comandos de versão foram verificados em um ambiente isolado. Os arquivos públicos foram copiados para `dist/v2.1.0/public`.
+
+## Ascension após a 2.1.0
+
+- GitHub Pages configurado para Actions e deploy `48408228008` concluído. URL: https://nyx-0xff.github.io/ghost-guard/.
+- Scorecard `48408356940` concluiu com artefato SARIF para revisão.
+- Build nativo oficial `48408220544` iniciado em `585b0d1`. Windows x64/ARM64 e Linux x64/ARM64 passaram; macOS e attestations pendentes no último check.
+- macOS Intel também passou. Os cinco artefatos hospedados foram baixados com SHA-256 verificado, e seus SBOMs passaram na validação CycloneDX. O runner Apple Silicon ainda aguarda alocação.
+- Candidato 2.1.1 em validação: 177 testes, 99,02% de linhas, 97,81% de branches e 6/6 mutantes detectados. VSIX instalado em perfil isolado. WinGet e Scoop validaram as estruturas dos manifestos. Homebrew aguarda teste em macOS.
+- Benchmark final alternado, 120 KB e 21 repetições por revisão: 394,11 ms (2.1.1), 437,51 ms (2.1.0), 393,18 ms (v1); referência histórica 428,71 ms. Avaliação atual: 85/100. Evidências e limites em `docs/ASCENSION_VALIDATION.md`.
+- Candidato 2.1.1 verificado em instalação offline do wheel, Twine e smoke do executável Windows x64. Os pacotes e o VSIX ficam em `dist/v2.1.1`; 2.1.0 permanece a release pública.
+- Primeira tentativa Apple Silicon cancelada sem alocação. Retentativa solicitada na mesma execução `48408220544`; geração de attestations depende dela.
+- Matriz Windows da 2.1.1 passou com 177 testes em cada CPython de 3.10 a 3.15. O host VS Code isolado aprovou diagnóstico, linha staged, privacidade e limpeza após nova análise. Os executáveis hospedados conferem com os tipos de máquina declarados.
+- 15/12: o GitHub cancelou a segunda tentativa Apple Silicon por falta de capacidade. A terceira foi iniciada na mesma revisão. Corrigidos os argumentos do workflow Homebrew. Dez casos focados em metadados, recuperação de hooks e erros de saída passaram.
+- Suíte ampliada no Windows x64, CPython 3.14.10: 184 testes aprovados, 921/922 linhas e 316/320 branches (99,60% combinados). Nove mutações detectadas. A validação hospedada da 2.1.1 e a instalação Homebrew usam uma branch separada.

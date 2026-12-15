@@ -39,6 +39,19 @@ def transport(monkeypatch):
     return connect, connection, response
 
 
+def test_tls_setup_failure_keeps_provider_and_local_details_private(transport, monkeypatch):
+    connect, _, _ = transport
+
+    def unavailable(_context):
+        raise OSError(MARKER)
+
+    monkeypatch.setattr(ssl.SSLContext, "load_default_certs", unavailable)
+    with pytest.raises(OperationalError, match="Cannot initialize") as exc:
+        providers._request(DEFAULT_MODEL, 5, b"{}")
+    assert MARKER not in str(exc.value)
+    connect.assert_not_called()
+
+
 def test_commit_payload_contains_only_counts_and_no_auth_in_body(transport):
     connect, connection, response = transport
     result = providers.advise("commit", {}, 2, DEFAULT_MODEL, 7)
